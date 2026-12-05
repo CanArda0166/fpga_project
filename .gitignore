@@ -1,0 +1,16 @@
+# Vivado temporary and generated directories
+.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.tmp/
+
+# Vivado log and journal files
+vivado*.jou
+vivado*.log
+vivado*.str
+*.backup.jou
+*.backup.log

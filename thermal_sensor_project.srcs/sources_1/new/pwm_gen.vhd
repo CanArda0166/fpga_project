@@ -1,0 +1,37 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity pwm_gen is
+    Port (
+        CLK_100MHz : in  STD_LOGIC;
+        state_code : in  STD_LOGIC_VECTOR (2 downto 0);
+        FAN_PWM    : out STD_LOGIC
+    );
+end pwm_gen;
+
+architecture Behavioral of pwm_gen is
+    signal pwm_counter : unsigned(9 downto 0) := (others => '0');
+    signal duty_thresh : unsigned(9 downto 0) := (others => '0');
+begin
+    -- 10-bit serbest calisan sayac (~97.6 kHz PWM frekansi)
+    process(CLK_100MHz)
+    begin
+        if rising_edge(CLK_100MHz) then
+            pwm_counter <= pwm_counter + 1;
+        end if;
+    end process;
+
+    -- Duruma gore Duty Cycle secimi (4-to-1 MUX)
+    with state_code select
+        duty_thresh <= to_unsigned(0, 10)    when "000", -- IDLE: %0
+                       to_unsigned(0, 10)    when "001", -- SAFE: %0
+                       to_unsigned(512, 10)  when "010", -- WARM: ~%50
+                       to_unsigned(1023, 10) when "011", -- HOT: ~%100
+                       to_unsigned(0, 10)    when "100", -- CRITICAL: %0
+                       to_unsigned(0, 10)    when others;
+
+    -- 10-bit Karsilastirici (Comparator)
+    FAN_PWM <= '1' when (pwm_counter < duty_thresh) else '0';
+
+end Behavioral;

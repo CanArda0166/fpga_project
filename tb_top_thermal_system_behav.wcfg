@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_top_thermal_system_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="tb_top_thermal_system" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0fs"></ZoomStartTime>
+      <ZoomEndTime time="151000000001fs"></ZoomEndTime>
+      <Cursor1Time time="151000000000fs"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="175"></NameColumnWidth>
+      <ValueColumnWidth column_width="78"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="21" />
+   <wvobject fp_name="/tb_top_thermal_system/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/sw0" type="logic">
+      <obj_property name="ElementShortName">sw0</obj_property>
+      <obj_property name="ObjectShortName">sw0</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/sw1" type="logic">
+      <obj_property name="ElementShortName">sw1</obj_property>
+      <obj_property name="ObjectShortName">sw1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/btnc" type="logic">
+      <obj_property name="ElementShortName">btnc</obj_property>
+      <obj_property name="ObjectShortName">btnc</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/sw15" type="logic">
+      <obj_property name="ElementShortName">sw15</obj_property>
+      <obj_property name="ObjectShortName">sw15</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/sw14_9" type="array">
+      <obj_property name="ElementShortName">sw14_9[5:0]</obj_property>
+      <obj_property name="ObjectShortName">sw14_9[5:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/dht11_data" type="logic">
+      <obj_property name="ElementShortName">dht11_data</obj_property>
+      <obj_property name="ObjectShortName">dht11_data</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/fan_pwm" type="logic">
+      <obj_property name="ElementShortName">fan_pwm</obj_property>
+      <obj_property name="ObjectShortName">fan_pwm</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/led_green" type="logic">
+      <obj_property name="ElementShortName">led_green</obj_property>
+      <obj_property name="ObjectShortName">led_green</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/led_yellow" type="logic">
+      <obj_property name="ElementShortName">led_yellow</obj_property>
+      <obj_property name="ObjectShortName">led_yellow</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/led_red" type="logic">
+      <obj_property name="ElementShortName">led_red</obj_property>
+      <obj_property name="ObjectShortName">led_red</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/buzzer" type="logic">
+      <obj_property name="ElementShortName">buzzer</obj_property>
+      <obj_property name="ObjectShortName">buzzer</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/CLK_PERIOD" type="other">
+      <obj_property name="ElementShortName">CLK_PERIOD</obj_property>
+      <obj_property name="ObjectShortName">CLK_PERIOD</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/CLK_100MHz" type="logic">
+      <obj_property name="ElementShortName">CLK_100MHz</obj_property>
+      <obj_property name="ObjectShortName">CLK_100MHz</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/SW0_sync" type="logic">
+      <obj_property name="ElementShortName">SW0_sync</obj_property>
+      <obj_property name="ObjectShortName">SW0_sync</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/BTNC_sync" type="logic">
+      <obj_property name="ElementShortName">BTNC_sync</obj_property>
+      <obj_property name="ObjectShortName">BTNC_sync</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/active_temp" type="array">
+      <obj_property name="ElementShortName">active_temp[7:0]</obj_property>
+      <obj_property name="ObjectShortName">active_temp[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/state_code" type="array">
+      <obj_property name="ElementShortName">state_code[2:0]</obj_property>
+      <obj_property name="ObjectShortName">state_code[2:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/current_state" type="other">
+      <obj_property name="ElementShortName">current_state</obj_property>
+      <obj_property name="ObjectShortName">current_state</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/next_state" type="other">
+      <obj_property name="ElementShortName">next_state</obj_property>
+      <obj_property name="ObjectShortName">next_state</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_thermal_system/UUT/U3_FSM/temp_val" type="other">
+      <obj_property name="ElementShortName">temp_val</obj_property>
+      <obj_property name="ObjectShortName">temp_val</obj_property>
+   </wvobject>
+</wave_config>
