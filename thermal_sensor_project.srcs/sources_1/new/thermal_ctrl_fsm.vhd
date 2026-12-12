@@ -14,7 +14,8 @@ end thermal_ctrl_fsm;
 
 architecture Behavioral of thermal_ctrl_fsm is
     type state_type is (IDLE, SAFE, WARM, HOT, CRITICAL);
-    signal current_state, next_state : state_type := IDLE;
+    signal current_state : state_type := IDLE;
+    signal next_state    : state_type;
     signal temp_val : integer range 0 to 255;
 begin
     temp_val <= to_integer(unsigned(active_temp));

@@ -12,7 +12,7 @@ end pwm_gen;
 
 architecture Behavioral of pwm_gen is
     signal pwm_counter : unsigned(9 downto 0) := (others => '0');
-    signal duty_thresh : unsigned(9 downto 0) := (others => '0');
+    signal duty_thresh : unsigned(9 downto 0);
 begin
     -- 10-bit serbest calisan sayac (~97.6 kHz PWM frekansi)
     process(CLK_100MHz)
