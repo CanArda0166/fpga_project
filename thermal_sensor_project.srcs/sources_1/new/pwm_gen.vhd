@@ -3,6 +3,9 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
 entity pwm_gen is
+    Generic (
+        CLK_DIV : integer := 64 -- 100 MHz / (64 * 1024) ~= 1.53 kHz (L293D < 5 kHz limit)
+    );
     Port (
         CLK_100MHz : in  STD_LOGIC;
         state_code : in  STD_LOGIC_VECTOR (2 downto 0);
@@ -11,14 +14,20 @@ entity pwm_gen is
 end pwm_gen;
 
 architecture Behavioral of pwm_gen is
+    signal div_cnt     : integer range 0 to CLK_DIV - 1 := 0;
     signal pwm_counter : unsigned(9 downto 0) := (others => '0');
-    signal duty_thresh : unsigned(9 downto 0);
+    signal duty_thresh : unsigned(9 downto 0); -- Kombinasyonel: baslangic degeri atanmaz
 begin
-    -- 10-bit serbest calisan sayac (~97.6 kHz PWM frekansi)
+    -- Senkron on-bolucu (clock-enable) ve 10-bit serbest calisan sayac (~1.53 kHz PWM)
     process(CLK_100MHz)
     begin
         if rising_edge(CLK_100MHz) then
-            pwm_counter <= pwm_counter + 1;
+            if div_cnt = CLK_DIV - 1 then
+                div_cnt     <= 0;
+                pwm_counter <= pwm_counter + 1;
+            else
+                div_cnt <= div_cnt + 1;
+            end if;
         end if;
     end process;
 

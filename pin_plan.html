@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basys 3 Pin Planı — EE2003 Thermal Sensor Project</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #d7dce3;
+      --fg: #18202c;
+      --muted: #5a6678;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c-motor: #2563eb;
+      --c-dht: #0d9488;
+      --c-lcd: #7c3aed;
+      --c-ctrl: #db2777;
+      --c-green: #16a34a;
+      --c-yellow: #ca8a04;
+      --c-red: #dc2626;
+      --c-buzz: #ea580c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141c;
+        --card: #171e29;
+        --border: #2a3444;
+        --fg: #e6ebf2;
+        --muted: #98a4b8;
+        --primary: #60a5fa;
+        --primary-fg: #0b1220;
+        --c-motor: #60a5fa;
+        --c-dht: #2dd4bf;
+        --c-lcd: #a78bfa;
+        --c-ctrl: #f472b6;
+        --c-green: #4ade80;
+        --c-yellow: #facc15;
+        --c-red: #f87171;
+        --c-buzz: #fb923c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    h2 { margin: 0; font-size: 14px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .btn {
+      font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 14px; height: 3px; display: inline-block; border-radius: 2px; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 900px; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); color: var(--muted); font-weight: 600; }
+    td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge { padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px; }
+    .b-in { background: rgba(37,99,235,0.16); color: var(--c-motor); }
+    .b-out { background: rgba(22,163,74,0.16); color: var(--c-green); }
+    .b-io { background: rgba(13,148,136,0.18); color: var(--c-dht); }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px 18px; padding: 0; margin: 10px 0 0; list-style: none; font-size: 12px; color: var(--muted); }
+    .checks strong { color: var(--fg); }
+    .wire-dim { opacity: 0.12; }
+    .block-dim { opacity: 0.32; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border-color: #999; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Basys 3 Pin Şeması ve Bağlantı Haritası</h1>
+        <p class="sub">EE2003 Temperature Sensor Application · Toplam <strong>45 FPGA pini</strong> (LVCMOS33) · Kaynak: <code>basys3_constraints.xdc</code></p>
+      </div>
+      <button class="btn no-print" onclick="window.print()">Yazdır / PDF</button>
+    </div>
+
+    <div class="filters no-print">
+      <span style="font-size:12px;color:var(--muted)">Filtre:</span>
+      <button class="btn active" data-filter="all">Tümü (45)</button>
+      <button class="btn" data-filter="motor">L293D + Fan</button>
+      <button class="btn" data-filter="lcd">16×2 LCD</button>
+      <button class="btn" data-filter="dht">DHT11</button>
+      <button class="btn" data-filter="alert">LED &amp; Buzzer</button>
+      <button class="btn" data-filter="onboard">Kontrol &amp; Dahili</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Görsel PMOD &amp; Breadboard Bağlantı Şeması</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--c-motor)"></i>PWM (Motor)</span>
+          <span><i class="dot" style="background:var(--c-dht)"></i>INOUT (DHT11)</span>
+          <span><i class="dot" style="background:var(--c-lcd)"></i>LCD Veri</span>
+          <span><i class="dot" style="background:var(--c-ctrl)"></i>LCD Kontrol</span>
+          <span><i class="dot" style="background:var(--c-green)"></i>Yeşil</span>
+          <span><i class="dot" style="background:var(--c-yellow)"></i>Sarı</span>
+          <span><i class="dot" style="background:var(--c-red)"></i>Kırmızı</span>
+          <span><i class="dot" style="background:var(--c-buzz)"></i>Buzzer</span>
+        </div>
+      </div>
+      <div class="scroll">
+        <svg viewBox="0 0 1120 710">
+          <text x="155" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">BASYS 3 PMOD SOKETLERİ (FPGA)</text>
+          <text x="860" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">HARİCİ BREADBOARD BİLEŞENLERİ</text>
+
+          <g data-group="motor dht alert">
+            <rect x="20" y="42" width="275" height="238" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="36" y="65" font-size="13" font-weight="700" fill="var(--fg)">PMOD JA</text>
+            <text x="278" y="65" text-anchor="end" font-size="12" fill="var(--muted)">Motor / LED / Buzzer / DHT11</text>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="34" y="94" fill="var(--fg)">JA1 (J1)</text><text x="120" y="94" fill="var(--c-motor)" font-weight="600">FAN_PWM</text><text x="278" y="94" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="90" r="4" fill="var(--c-motor)"/>
+              <text x="34" y="122" fill="var(--fg)">JA2 (L2)</text><text x="120" y="122" fill="var(--c-green)" font-weight="600">LED_GREEN</text><text x="278" y="122" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="118" r="4" fill="var(--c-green)"/>
+              <text x="34" y="150" fill="var(--fg)">JA3 (J2)</text><text x="120" y="150" fill="var(--c-yellow)" font-weight="600">LED_YELLOW</text><text x="278" y="150" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="146" r="4" fill="var(--c-yellow)"/>
+              <text x="34" y="178" fill="var(--fg)">JA4 (G2)</text><text x="120" y="178" fill="var(--c-red)" font-weight="600">LED_RED</text><text x="278" y="178" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="174" r="4" fill="var(--c-red)"/>
+              <text x="34" y="206" fill="var(--fg)">JA7 (H1)</text><text x="120" y="206" fill="var(--c-buzz)" font-weight="600">BUZZER</text><text x="278" y="206" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="202" r="4" fill="var(--c-buzz)"/>
+              <text x="34" y="234" fill="var(--fg)">JA8 (K2)</text><text x="120" y="234" fill="var(--c-dht)" font-weight="600">DHT11_DATA</text><text x="278" y="234" text-anchor="end" fill="var(--muted)">INOUT</text><circle cx="295" cy="230" r="4" fill="var(--c-dht)"/>
+              <text x="34" y="262" fill="var(--muted)">Pin 5/11: GND</text><text x="278" y="262" text-anchor="end" fill="var(--c-red)">Pin 6/12: 3.3V</text>
+            </g>
+          </g>
+
+          <g data-group="lcd">
+            <rect x="20" y="302" width="275" height="270" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="36" y="325" font-size="13" font-weight="700" fill="var(--fg)">PMOD JB</text>
+            <text x="278" y="325" text-anchor="end" font-size="12" fill="var(--muted)">LCD D0–D7 (8-bit)</text>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="34" y="354" fill="var(--fg)">JB1 (A14)</text><text x="128" y="354" fill="var(--c-lcd)" font-weight="600">LCD_DATA[0]</text><text x="278" y="354" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="350" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="380" fill="var(--fg)">JB2 (A16)</text><text x="128" y="380" fill="var(--c-lcd)" font-weight="600">LCD_DATA[1]</text><text x="278" y="380" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="376" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="406" fill="var(--fg)">JB3 (B15)</text><text x="128" y="406" fill="var(--c-lcd)" font-weight="600">LCD_DATA[2]</text><text x="278" y="406" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="402" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="432" fill="var(--fg)">JB4 (B16)</text><text x="128" y="432" fill="var(--c-lcd)" font-weight="600">LCD_DATA[3]</text><text x="278" y="432" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="428" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="458" fill="var(--fg)">JB7 (A15)</text><text x="128" y="458" fill="var(--c-lcd)" font-weight="600">LCD_DATA[4]</text><text x="278" y="458" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="454" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="484" fill="var(--fg)">JB8 (A17)</text><text x="128" y="484" fill="var(--c-lcd)" font-weight="600">LCD_DATA[5]</text><text x="278" y="484" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="480" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="510" fill="var(--fg)">JB9 (C15)</text><text x="128" y="510" fill="var(--c-lcd)" font-weight="600">LCD_DATA[6]</text><text x="278" y="510" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="506" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="536" fill="var(--fg)">JB10 (C16)</text><text x="128" y="536" fill="var(--c-lcd)" font-weight="600">LCD_DATA[7]</text><text x="278" y="536" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="532" r="4" fill="var(--c-lcd)"/>
+              <text x="34" y="560" fill="var(--muted)">Pin 5/11: GND</text><text x="278" y="560" text-anchor="end" fill="var(--muted)">Pin 6/12: 3.3V</text>
+            </g>
+          </g>
+
+          <g data-group="lcd">
+            <rect x="20" y="592" width="275" height="96" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="36" y="615" font-size="13" font-weight="700" fill="var(--fg)">PMOD JC</text>
+            <text x="278" y="615" text-anchor="end" font-size="12" fill="var(--muted)">LCD Kontrol (RS / E)</text>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="34" y="644" fill="var(--fg)">JC1 (K17)</text><text x="128" y="644" fill="var(--c-ctrl)" font-weight="600">LCD_RS</text><text x="278" y="644" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="640" r="4" fill="var(--c-ctrl)"/>
+              <text x="34" y="672" fill="var(--fg)">JC2 (M18)</text><text x="128" y="672" fill="var(--c-ctrl)" font-weight="600">LCD_E</text><text x="278" y="672" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="668" r="4" fill="var(--c-ctrl)"/>
+            </g>
+          </g>
+
+          <g data-group="motor">
+            <rect x="640" y="42" width="455" height="106" rx="10" fill="var(--bg)" stroke="var(--c-motor)" stroke-width="1.8"/>
+            <text x="658" y="65" font-size="13" font-weight="700" fill="var(--fg)">L293D Motor Sürücü + 5V DC Fan</text>
+            <text x="1078" y="65" text-anchor="end" font-size="12" fill="var(--muted)">~1.53 kHz PWM</text>
+            <circle cx="640" cy="90" r="4" fill="var(--c-motor)"/>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="658" y="94" fill="var(--fg)">Pin 1 (EN1,2) ← JA1 FAN_PWM</text>
+              <text x="658" y="116" fill="var(--muted)">Pin 2 (IN1) = 5V · Pin 7 (IN2) = GND (tek yön)</text>
+              <text x="658" y="136" fill="var(--muted)">Pin 3 &amp; 6 → Fan · Pin 8/16 = Harici 5V · 4,5,12,13 = Ortak GND</text>
+            </g>
+          </g>
+
+          <g data-group="alert">
+            <rect x="640" y="160" width="455" height="122" rx="10" fill="var(--bg)" stroke="var(--c-yellow)" stroke-width="1.6"/>
+            <text x="658" y="183" font-size="13" font-weight="700" fill="var(--fg)">Durum LED'leri (220 Ω seri) &amp; Aktif Buzzer</text>
+            <circle cx="640" cy="204" r="4" fill="var(--c-green)"/>
+            <circle cx="640" cy="226" r="4" fill="var(--c-yellow)"/>
+            <circle cx="640" cy="248" r="4" fill="var(--c-red)"/>
+            <circle cx="640" cy="270" r="4" fill="var(--c-buzz)"/>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="658" y="208" fill="var(--c-green)">Yeşil LED (+ ← 220 Ω ← JA2, - → GND) · SAFE</text>
+              <text x="658" y="230" fill="var(--c-yellow)">Sarı LED (+ ← 220 Ω ← JA3, - → GND) · WARM (1 Hz)</text>
+              <text x="658" y="252" fill="var(--c-red)">Kırmızı LED (+ ← 220 Ω ← JA4, - → GND) · HOT (4 Hz)</text>
+              <text x="658" y="274" fill="var(--c-buzz)">Aktif Buzzer (+ ← JA7, - → GND) · HOT / CRITICAL</text>
+            </g>
+          </g>
+
+          <g data-group="dht">
+            <rect x="640" y="296" width="455" height="90" rx="10" fill="var(--bg)" stroke="var(--c-dht)" stroke-width="1.8"/>
+            <text x="658" y="319" font-size="13" font-weight="700" fill="var(--fg)">DHT11 Sensörü (4-Pin Çıplak Mavi)</text>
+            <text x="1078" y="319" text-anchor="end" font-size="12" fill="var(--c-dht)">3.3 V + Pull-Up</text>
+            <circle cx="640" cy="346" r="4" fill="var(--c-dht)"/>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="658" y="346" fill="var(--fg)">Pin 1: VCC (3.3V) · Pin 2: DATA ←→ JA8 (K2)</text>
+              <text x="658" y="368" fill="var(--muted)">Pin 3: Boş · Pin 4: GND · Pin 1↔2 arası: 4.7–10 kΩ direnç</text>
+            </g>
+          </g>
+
+          <g data-group="lcd">
+            <rect x="640" y="400" width="455" height="288" rx="10" fill="var(--bg)" stroke="var(--c-lcd)" stroke-width="1.8"/>
+            <text x="658" y="424" font-size="13" font-weight="700" fill="var(--fg)">16×2 Paralel LCD (HD44780 — 16 Pin)</text>
+            <text x="1078" y="424" text-anchor="end" font-size="12" fill="var(--c-red)">RW → GND!</text>
+            <circle cx="640" cy="450" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="472" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="494" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="516" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="538" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="560" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="582" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="604" r="4" fill="var(--c-lcd)"/>
+            <circle cx="640" cy="634" r="4" fill="var(--c-ctrl)"/>
+            <circle cx="640" cy="656" r="4" fill="var(--c-ctrl)"/>
+            <g font-family="ui-monospace,monospace" font-size="12">
+              <text x="658" y="454" fill="var(--fg)">Pin 7  (D0) ← JB1 (A14)</text>
+              <text x="658" y="476" fill="var(--fg)">Pin 8  (D1) ← JB2 (A16)</text>
+              <text x="658" y="498" fill="var(--fg)">Pin 9  (D2) ← JB3 (B15)</text>
+              <text x="658" y="520" fill="var(--fg)">Pin 10 (D3) ← JB4 (B16)</text>
+              <text x="658" y="542" fill="var(--fg)">Pin 11 (D4) ← JB7 (A15)</text>
+              <text x="658" y="564" fill="var(--fg)">Pin 12 (D5) ← JB8 (A17)</text>
+              <text x="658" y="586" fill="var(--fg)">Pin 13 (D6) ← JB9 (C15)</text>
+              <text x="658" y="608" fill="var(--fg)">Pin 14 (D7) ← JB10 (C16)</text>
+              <text x="658" y="638" fill="var(--c-ctrl)">Pin 4  (RS) ← JC1 (K17)</text>
+              <text x="658" y="660" fill="var(--c-ctrl)">Pin 6  (E)  ← JC2 (M18)</text>
+              <line x1="868" y1="440" x2="868" y2="668" stroke="var(--border)" stroke-width="1"/>
+              <text x="884" y="458" fill="var(--muted)">Pin 1  (VSS): GND</text>
+              <text x="884" y="484" fill="var(--muted)">Pin 2  (VDD): 5V</text>
+              <text x="884" y="510" fill="var(--fg)">Pin 3  (V0):  10 kΩ Pot orta</text>
+              <text x="884" y="536" fill="var(--c-red)" font-weight="600">Pin 5  (RW):  GND (sabit)</text>
+              <text x="884" y="562" fill="var(--muted)">Pin 15 (A):   5V + 220 Ω</text>
+              <text x="884" y="588" fill="var(--muted)">Pin 16 (K):   GND</text>
+              <text x="884" y="628" fill="var(--muted)">Pot yan uçlar: 5V &amp; GND</text>
+              <text x="884" y="652" fill="var(--muted)">(Kontrast ayarı için)</text>
+            </g>
+          </g>
+
+          <g fill="none" stroke-width="2.4" stroke-linecap="round">
+            <path data-wire="motor" d="M 295 90 L 640 90" stroke="var(--c-motor)"/>
+            <path data-wire="alert" d="M 295 118 C 430 118, 490 204, 640 204" stroke="var(--c-green)"/>
+            <path data-wire="alert" d="M 295 146 C 420 146, 480 226, 640 226" stroke="var(--c-yellow)"/>
+            <path data-wire="alert" d="M 295 174 C 410 174, 470 248, 640 248" stroke="var(--c-red)"/>
+            <path data-wire="alert" d="M 295 202 C 400 202, 460 270, 640 270" stroke="var(--c-buzz)"/>
+            <path data-wire="dht" d="M 295 230 C 430 230, 470 346, 640 346" stroke="var(--c-dht)" stroke-dasharray="7 4"/>
+            <path data-wire="lcd" d="M 295 350 C 420 350, 500 450, 640 450" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 376 C 420 376, 500 472, 640 472" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 402 C 420 402, 500 494, 640 494" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 428 C 420 428, 500 516, 640 516" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 454 C 420 454, 500 538, 640 538" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 480 C 420 480, 500 560, 640 560" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 506 C 420 506, 500 582, 640 582" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 532 C 420 532, 500 604, 640 604" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 640 C 420 640, 510 634, 640 634" stroke="var(--c-ctrl)"/>
+            <path data-wire="lcd" d="M 295 668 C 420 668, 510 656, 640 656" stroke="var(--c-ctrl)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Yazılı Tam Pin Tablosu (45 Port — IN / OUT / INOUT)</h2>
+        <span id="rowCount" style="font-size:12px;color:var(--muted);font-family:ui-monospace,monospace">45 / 45 pin</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Port Adı</th><th>Yön</th><th>FPGA Pini</th><th>Kart / PMOD</th><th>Bağlantı &amp; Görev</th></tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Güç Vermeden Önce Kontrol Listesi</h2>
+      <ul class="checks">
+        <li><strong>Ortak GND:</strong> Basys 3 GND ile harici 5 V kaynağın GND hattını birleştir.</li>
+        <li><strong>LCD RW → GND:</strong> 5 V geri beslemesini önlemek için LCD Pin 5 doğrudan GND'de olmalı.</li>
+        <li><strong>DHT11 3.3 V + Pull-Up:</strong> Pin 1 → 3.3 V, Pin 1–2 arasına 4.7–10 kΩ direnç tak.</li>
+        <li><strong>LCD Kontrast:</strong> Pin 3 (V0) ucuna 10 kΩ potansiyometre bağla (yan uçlar 5 V &amp; GND).</li>
+        <li><strong>L293D:</strong> IN1=5 V, IN2=GND, EN1,2=JA1 (~1.53 kHz). Motor uçlarına ters 1N4007 ekstra güvenliktir.</li>
+        <li><strong>LED Dirençleri:</strong> 3 harici LED ve LCD Pin 15 arka ışığına 220 Ω seri direnç bağla.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const PINS = [
+      { p:"CLK_100MHz", d:"IN", fpga:"W5", loc:"Osilatör", desc:"100 MHz sistem saati", g:"onboard" },
+      { p:"SW0", d:"IN", fpga:"V17", loc:"Switch 0", desc:"Sistem Aç / Kapa (0=IDLE, 1=Aktif)", g:"onboard" },
+      { p:"SW1", d:"IN", fpga:"V16", loc:"Switch 1", desc:"Ekran Modu (0=TEMP °C, 1=HUM %)", g:"onboard" },
+      { p:"BTNC", d:"IN", fpga:"U18", loc:"Orta Buton", desc:"Manuel Reset / CRITICAL kilidini açma", g:"onboard" },
+      { p:"SW15", d:"IN", fpga:"R2", loc:"Switch 15", desc:"Test Modu (0=DHT11 canlı, 1=SW14–9 manuel)", g:"onboard" },
+      { p:"SW14_9[0]", d:"IN", fpga:"T3", loc:"Switch 9", desc:"Test sıcaklığı bit 0 (LSB, 0–63 °C)", g:"onboard" },
+      { p:"SW14_9[1]", d:"IN", fpga:"T2", loc:"Switch 10", desc:"Test sıcaklığı bit 1", g:"onboard" },
+      { p:"SW14_9[2]", d:"IN", fpga:"R3", loc:"Switch 11", desc:"Test sıcaklığı bit 2", g:"onboard" },
+      { p:"SW14_9[3]", d:"IN", fpga:"W2", loc:"Switch 12", desc:"Test sıcaklığı bit 3", g:"onboard" },
+      { p:"SW14_9[4]", d:"IN", fpga:"U1", loc:"Switch 13", desc:"Test sıcaklığı bit 4", g:"onboard" },
+      { p:"SW14_9[5]", d:"IN", fpga:"T1", loc:"Switch 14", desc:"Test sıcaklığı bit 5 (MSB)", g:"onboard" },
+      { p:"FAN_PWM", d:"OUT", fpga:"J1", loc:"JA1", desc:"L293D Pin 1 (EN1,2) — ~1.53 kHz PWM (%0/%50/%100)", g:"motor" },
+      { p:"LED_GREEN", d:"OUT", fpga:"L2", loc:"JA2", desc:"Yeşil LED + (220 Ω seri) → GND (SAFE)", g:"alert" },
+      { p:"LED_YELLOW", d:"OUT", fpga:"J2", loc:"JA3", desc:"Sarı LED + (220 Ω seri) → GND (WARM, 1 Hz)", g:"alert" },
+      { p:"LED_RED", d:"OUT", fpga:"G2", loc:"JA4", desc:"Kırmızı LED + (220 Ω seri) → GND (HOT, 4 Hz)", g:"alert" },
+      { p:"BUZZER", d:"OUT", fpga:"H1", loc:"JA7", desc:"Aktif Buzzer + → GND (HOT sürekli / CRITICAL bip)", g:"alert" },
+      { p:"DHT11_DATA", d:"INOUT", fpga:"K2", loc:"JA8", desc:"4-pin DHT11 Pin 2 (DATA) + 4.7–10 kΩ pull-up (3.3V)", g:"dht" },
+      { p:"LCD_DATA[0]", d:"OUT", fpga:"A14", loc:"JB1", desc:"16×2 LCD Pin 7 (D0)", g:"lcd" },
+      { p:"LCD_DATA[1]", d:"OUT", fpga:"A16", loc:"JB2", desc:"16×2 LCD Pin 8 (D1)", g:"lcd" },
+      { p:"LCD_DATA[2]", d:"OUT", fpga:"B15", loc:"JB3", desc:"16×2 LCD Pin 9 (D2)", g:"lcd" },
+      { p:"LCD_DATA[3]", d:"OUT", fpga:"B16", loc:"JB4", desc:"16×2 LCD Pin 10 (D3)", g:"lcd" },
+      { p:"LCD_DATA[4]", d:"OUT", fpga:"A15", loc:"JB7", desc:"16×2 LCD Pin 11 (D4)", g:"lcd" },
+      { p:"LCD_DATA[5]", d:"OUT", fpga:"A17", loc:"JB8", desc:"16×2 LCD Pin 12 (D5)", g:"lcd" },
+      { p:"LCD_DATA[6]", d:"OUT", fpga:"C15", loc:"JB9", desc:"16×2 LCD Pin 13 (D6)", g:"lcd" },
+      { p:"LCD_DATA[7]", d:"OUT", fpga:"C16", loc:"JB10", desc:"16×2 LCD Pin 14 (D7)", g:"lcd" },
+      { p:"LCD_RS", d:"OUT", fpga:"K17", loc:"JC1", desc:"16×2 LCD Pin 4 (RS: 0=Komut, 1=Veri)", g:"lcd" },
+      { p:"LCD_E", d:"OUT", fpga:"M18", loc:"JC2", desc:"16×2 LCD Pin 6 (E: Enable tetikleme)", g:"lcd" },
+      { p:"SEG[0]", d:"OUT", fpga:"W7", loc:"7-Seg CA", desc:"Segment A (Active-LOW)", g:"onboard" },
+      { p:"SEG[1]", d:"OUT", fpga:"W6", loc:"7-Seg CB", desc:"Segment B (Active-LOW)", g:"onboard" },
+      { p:"SEG[2]", d:"OUT", fpga:"U8", loc:"7-Seg CC", desc:"Segment C (Active-LOW)", g:"onboard" },
+      { p:"SEG[3]", d:"OUT", fpga:"V8", loc:"7-Seg CD", desc:"Segment D (Active-LOW)", g:"onboard" },
+      { p:"SEG[4]", d:"OUT", fpga:"U5", loc:"7-Seg CE", desc:"Segment E (Active-LOW)", g:"onboard" },
+      { p:"SEG[5]", d:"OUT", fpga:"V5", loc:"7-Seg CF", desc:"Segment F (Active-LOW)", g:"onboard" },
+      { p:"SEG[6]", d:"OUT", fpga:"U7", loc:"7-Seg CG", desc:"Segment G (Active-LOW)", g:"onboard" },
+      { p:"AN[0]", d:"OUT", fpga:"U2", loc:"7-Seg AN0", desc:"Sağ hane: C / H (Active-LOW)", g:"onboard" },
+      { p:"AN[1]", d:"OUT", fpga:"U4", loc:"7-Seg AN1", desc:"2. hane: ° işareti / boş (Active-LOW)", g:"onboard" },
+      { p:"AN[2]", d:"OUT", fpga:"V4", loc:"7-Seg AN2", desc:"3. hane: Birler basamağı (Active-LOW)", g:"onboard" },
+      { p:"AN[3]", d:"OUT", fpga:"W4", loc:"7-Seg AN3", desc:"Sol hane: Onlar basamağı (Active-LOW)", g:"onboard" },
+      { p:"OB_LED_STATE[0]", d:"OUT", fpga:"U16", loc:"LD0", desc:"Dahili LED — IDLE durumu", g:"onboard" },
+      { p:"OB_LED_STATE[1]", d:"OUT", fpga:"E19", loc:"LD1", desc:"Dahili LED — SAFE durumu", g:"onboard" },
+      { p:"OB_LED_STATE[2]", d:"OUT", fpga:"U19", loc:"LD2", desc:"Dahili LED — WARM durumu", g:"onboard" },
+      { p:"OB_LED_STATE[3]", d:"OUT", fpga:"V19", loc:"LD3", desc:"Dahili LED — HOT durumu", g:"onboard" },
+      { p:"OB_LED_STATE[4]", d:"OUT", fpga:"W18", loc:"LD4", desc:"Dahili LED — CRITICAL durumu (kilitli)", g:"onboard" },
+      { p:"OB_LED_VALID", d:"OUT", fpga:"P1", loc:"LD14", desc:"Dahili LED — DHT11 geçerli checksum", g:"onboard" },
+      { p:"OB_LED_ERR", d:"OUT", fpga:"L1", loc:"LD15", desc:"Dahili LED — DHT11 checksum/timeout hatası", g:"onboard" }
+    ];
+
+    function applyFilter(f) {
+      const rows = f === "all" ? PINS : PINS.filter(x => x.g === f);
+      document.getElementById("tb").innerHTML = rows.map(r => {
+        const cls = r.d === "IN" ? "b-in" : (r.d === "INOUT" ? "b-io" : "b-out");
+        return `<tr><td class="mono"><strong>${r.p}</strong></td><td><span class="badge ${cls}">${r.d}</span></td><td class="mono">${r.fpga}</td><td class="mono">${r.loc}</td><td>${r.desc}</td></tr>`;
+      }).join("");
+      document.getElementById("rowCount").textContent = `${rows.length} / ${PINS.length} pin`;
+      document.querySelectorAll("[data-wire]").forEach(el => {
+        el.classList.toggle("wire-dim", !(f === "all" || el.dataset.wire === f));
+      });
+      document.querySelectorAll("[data-group]").forEach(el => {
+        el.classList.toggle("block-dim", !(f === "all" || el.dataset.group.split(" ").includes(f)));
+      });
+      document.querySelectorAll(".btn[data-filter]").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === f);
+      });
+    }
+    document.querySelectorAll(".btn[data-filter]").forEach(b => b.addEventListener("click", () => applyFilter(b.dataset.filter)));
+    applyFilter("all");
+  </script>
+</body>
+</html>

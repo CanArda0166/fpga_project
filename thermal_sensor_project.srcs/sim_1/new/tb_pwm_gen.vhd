@@ -6,6 +6,9 @@ end tb_pwm_gen;
 
 architecture Sim of tb_pwm_gen is
     component pwm_gen
+        Generic (
+            CLK_DIV : integer := 64
+        );
         Port (
             CLK_100MHz : in  STD_LOGIC;
             state_code : in  STD_LOGIC_VECTOR (2 downto 0);
@@ -21,6 +24,9 @@ architecture Sim of tb_pwm_gen is
 begin
 
     UUT : pwm_gen
+        generic map (
+            CLK_DIV => 1 -- Hizli simülasyon icin 1; gercek donanimda 64 (~1.53 kHz)
+        )
         port map (
             CLK_100MHz => clk,
             state_code => state_code,
