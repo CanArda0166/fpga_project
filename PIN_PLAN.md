@@ -1,7 +1,8 @@
-# Basys 3 Pin Planı — EE2003 Temperature Sensor Application
+# Basys 3 + Marmara Lab Kartı Pin Planı — EE2003
 
 Kaynak dosya: `thermal_sensor_project.srcs/constrs_1/new/basys3_constraints.xdc`  
-Voltaj standardı: **LVCMOS33** (tüm pinler 3.3 V) · Toplam FPGA portu: **45 pin**  
+Hedef donanım: **Digilent Basys 3** + **Marmara Üniversitesi "STM32 & FPGA" Hazır Lab Kartı**  
+Voltaj standardı: **LVCMOS33** (tüm FPGA pinleri 3.3 V) · Toplam FPGA portu: **45 pin**  
 Görsel şema için: `pin_plan.html` dosyasını tarayıcıda açabilirsiniz.
 
 ---
@@ -24,22 +25,22 @@ Görsel şema için: `pin_plan.html` dosyasını tarayıcıda açabilirsiniz.
 
 ---
 
-## 2. PMOD `JA` (Motor, LED'ler, Aktif Buzzer, 4-Pin DHT11)
+## 2. PMOD `JA` ↔ Marmara Lab Kartı Headerları
 
-| Port Adı | Yön | FPGA Pini | PMOD Pini | Bağlantı |
+| Port Adı | Yön | FPGA Pini | PMOD Pini | Lab Kartı Header Bağlantısı |
 | :--- | :---: | :---: | :---: | :--- |
-| `FAN_PWM` | `OUT` | `J1` | `JA1` | L293D Pin 1 (`EN1,2`) — ~1.53 kHz PWM (`%0 / %50 / %100`) |
-| `LED_GREEN` | `OUT` | `L2` | `JA2` | Yeşil LED `+` (**220 Ω** seri direnç) → `-` GND (`SAFE`) |
-| `LED_YELLOW` | `OUT` | `J2` | `JA3` | Sarı LED `+` (**220 Ω** seri direnç) → `-` GND (`WARM`, 1 Hz) |
-| `LED_RED` | `OUT` | `G2` | `JA4` | Kırmızı LED `+` (**220 Ω** seri direnç) → `-` GND (`HOT`, 4 Hz) |
-| `BUZZER` | `OUT` | `H1` | `JA7` | Aktif Buzzer `+` → `-` GND (`HOT` sürekli, `CRITICAL` bip) |
-| `DHT11_DATA` | `INOUT` | `K2` | `JA8` | 4-pin DHT11 Pin 2 (`DATA`) + `3.3 V` arasına **4.7–10 kΩ** direnç (`PULLUP true`) |
-| — | PWR | — | `JA5 / JA11` | `GND` (Breadboard ortak `GND` hattına) |
-| — | PWR | — | `JA6 / JA12` | `3.3 V` (DHT11 Pin 1 `VCC`) |
+| `FAN_PWM` | `OUT` | `J1` | `JA1` | **L293D 4-Pin Header → `IN1A`** (`~1.53 kHz` PWM) |
+| `LED_GREEN` | `OUT` | `L2` | `JA2` | **LED Header → Yeşil LED pini** *(direnç PCB'de hazır)* |
+| `LED_YELLOW` | `OUT` | `J2` | `JA3` | **LED Header → Sarı LED pini** *(WARM, 1 Hz)* |
+| `LED_RED` | `OUT` | `G2` | `JA4` | **LED Header → Kırmızı LED pini** *(HOT, 4 Hz)* |
+| `BUZZER` | `OUT` | `H1` | `JA7` | **Buzzer Header → `BUZZ+`** (`BUZZ-` → `GND`) |
+| `DHT11_DATA` | `INOUT` | `K2` | `JA8` | **DHT11 Header → `DATA`** (`+ 4.7–10 kΩ` pull-up `3.3 V`'a) |
+| — | PWR | — | `JA5 / JA11` | `GND` (Ortak `GND` hattına — tüm lab kartı `GND`'leri ile birleşir) |
+| — | PWR | — | `JA6 / JA12` | `3.3 V` (**DHT11 Header'da `+5V` yazan pine `3.3 V` ver!**) |
 
 ---
 
-## 3. PMOD `JB` (16×2 Paralel LCD Veri Hatları `D0–D7`)
+## 3. PMOD `JB` & `JC` ↔ Lab Kartı 16×2 LCD Soketi (`AFFICHAGE LIGNE 1/2`)
 
 | Port Adı | Yön | FPGA Pini | PMOD Pini | LCD Pini |
 | :--- | :---: | :---: | :---: | :--- |
@@ -51,24 +52,17 @@ Görsel şema için: `pin_plan.html` dosyasını tarayıcıda açabilirsiniz.
 | `LCD_DATA[5]` | `OUT` | `A17` | `JB8` | Pin 12 (`D5`) |
 | `LCD_DATA[6]` | `OUT` | `C15` | `JB9` | Pin 13 (`D6`) |
 | `LCD_DATA[7]` | `OUT` | `C16` | `JB10` | Pin 14 (`D7`) |
-
----
-
-## 4. PMOD `JC` (16×2 Paralel LCD Kontrol Pinleri)
-
-| Port Adı | Yön | FPGA Pini | PMOD Pini | LCD Pini |
-| :--- | :---: | :---: | :---: | :--- |
 | `LCD_RS` | `OUT` | `K17` | `JC1` | Pin 4 (`RS`: `0` = Komut, `1` = Veri) |
 | `LCD_E` | `OUT` | `M18` | `JC2` | Pin 6 (`E`: Enable tetikleme) |
 
 ---
 
-## 5. Basys 3 Dahili Çıkışlar (7-Segment + Durum LED'leri)
+## 4. Basys 3 Dahili Çıkışlar (7-Segment + Durum LED'leri)
 
 ### 7-Segment Yedek Ekran (Active-LOW)
 | Port Adı | Yön | FPGA Pini | Ekran Pini | Görev |
 | :--- | :---: | :---: | :--- | :--- |
-| `SEG[0..6]` | `OUT` | `W7, W6, U8, V8, U5, V5, U7` | `CA..CG` | 7-segment çizgileri (Active-LOW) |
+| `SEG[0..6]` | `OUT` | `W7, W6, U8, V8, U5, V5, U7` | `CA..CG` | 7-segment çizgileri |
 | `AN[0]` | `OUT` | `U2` | `AN0` (En sağ) | `C` (`SW1=0`) veya `H` (`SW1=1`) |
 | `AN[1]` | `OUT` | `U4` | `AN1` | Derece `°` (`SW1=0`) veya boş (`SW1=1`) |
 | `AN[2]` | `OUT` | `V4` | `AN2` | Birler basamağı |
@@ -87,46 +81,47 @@ Görsel şema için: `pin_plan.html` dosyasını tarayıcıda açabilirsiniz.
 
 ---
 
-## 6. Harici Bileşen Pin Tabloları
+## 5. Marmara Lab Kartı Header Bağlantı Özeti
 
-### L293D Motor Sürücü (16-Pin DIP)
-| L293D Pini | Adı | Bağlanacağı Yer |
-| :---: | :--- | :--- |
-| `1` | `EN1,2` | Basys 3 `JA1` (`J1` — `FAN_PWM`, ~1.53 kHz) |
-| `2` | `IN1` | Sabit `5 V` (tek yön dönüş) |
-| `3` & `6` | `OUT1, OUT2` | DC Fan uçları *(opsiyonel: paralel ters `1N4007` diyot)* |
-| `4, 5, 12, 13` | `GND` | Ortak `GND` (Basys 3 `GND` + harici `5 V` `GND`) |
-| `7` | `IN2` | Sabit `GND` |
-| `8` | `VCC2` | Harici `5 V` (motor gücü) |
-| `16` | `VCC1` | `5 V` (entegre lojik gücü) |
+### L293D + DC Motor (4-Pin Header)
+| Header Pini | Bağlanacağı Yer |
+| :--- | :--- |
+| `IN1A` | Basys 3 `JA1` (`J1` — `FAN_PWM`, `~1.53 kHz`) |
+| `IN2A` | **`GND`** *(tek yön; ters yön için `IN1A ↔ IN2A` yer değiştir)* |
+| `VCC` | Harici `+5 V` |
+| `GND` | Ortak `GND` (harici `5 V` `GND` + Basys 3 `JA5/JA11`) |
 
-### 16×2 Paralel LCD (HD44780 — 16 Pin)
-| LCD Pini | Adı | Bağlanacağı Yer |
-| :---: | :--- | :--- |
-| `1` | `VSS` | `GND` |
-| `2` | `VDD` | `5 V` |
-| `3` | `V0` (Kontrast) | **10 kΩ potansiyometre** orta ucu (yan uçlar `5 V` ve `GND`) |
-| `4` | `RS` | Basys 3 `JC1` (`K17`) |
-| `5` | `RW` | **`GND`** *(5 V geri beslemesini önlemek için sabit `GND`!)* |
-| `6` | `E` | Basys 3 `JC2` (`M18`) |
-| `7–14` | `D0–D7` | Basys 3 `JB1–JB4`, `JB7–JB10` |
-| `15` | `A` (Arka ışık `+`) | `5 V` (**220 Ω** seri direnç ile) |
-| `16` | `K` (Arka ışık `-`) | `GND` |
+### DHT11 Header (`+5V / DATA / NC / GND`)
+| Header Pini | Bağlanacağı Yer |
+| :--- | :--- |
+| `+5V` *(etiket)* | **`3.3 V`** (`JA6 / JA12` — Basys 3 pinlerini korumak için!) |
+| `DATA` | `JA8` (`K2`) + `3.3 V` arasına `4.7–10 kΩ` pull-up direnci |
+| `NC` | Boş |
+| `GND` | Ortak `GND` |
 
-### DHT11 (4-Pin Çıplak Mavi — Ön yüz ızgara size bakarken soldan sağa)
-| DHT11 Pini | Adı | Bağlanacağı Yer |
-| :---: | :--- | :--- |
-| `1` | `VCC` | `3.3 V` (`JA` Pin 6/12) |
-| `2` | `DATA` | `JA8` (`K2`) + Pin 1 (`3.3 V`) arasına **4.7–10 kΩ** pull-up direnci |
-| `3` | `NC` | Boş bırakılır |
-| `4` | `GND` | Ortak `GND` |
+### Hazır Potansiyometre (`+5V / POT / GND`) & 16×2 LCD Güç Pinleri
+| Pin | Bağlanacağı Yer |
+| :--- | :--- |
+| Pot `+5V` / `GND` | `5 V` / Ortak `GND` |
+| Pot `POT` | LCD Pin 3 (`V0` — kontrast) |
+| LCD Pin 1 (`VSS`) / Pin 16 (`K`) | Ortak `GND` |
+| LCD Pin 2 (`VDD`) | `5 V` |
+| LCD Pin 5 (`RW`) | **`GND`** *(5 V geri beslemesini önlemek için sabit `GND`!)* |
+| LCD Pin 15 (`A`) | `5 V` (`220 Ω` seri direnç ile) |
+
+### LED Header & Buzzer Header (`BUZZ+ / BUZZ-`)
+| Header Pini | Bağlanacağı Yer |
+| :--- | :--- |
+| Yeşil / Sarı / Kırmızı LED | `JA2` / `JA3` / `JA4` *(dirençler kartta lehimli)* |
+| LED `GND` | Ortak `GND` |
+| `BUZZ+` / `BUZZ-` | `JA7` (`H1`) / Ortak `GND` |
 
 ---
 
-## 7. Güç Vermeden Önce Kontrol Listesi
-- [ ] Basys 3 `GND` ile harici `5 V` kaynağın `GND`'si birleştirildi.
-- [ ] LCD Pin 5 (`RW`) doğrudan `GND`'ye bağlandı.
-- [ ] DHT11 `3.3 V` ile beslendi ve Pin 1–2 arasına `4.7–10 kΩ` direnç takıldı.
-- [ ] LCD Pin 3 (`V0`) `10 kΩ` potansiyometrenin orta ucuna bağlandı.
-- [ ] 3 harici LED ve LCD Pin 15 için `220 Ω` seri direnç takıldı.
-- [ ] L293D `IN1 = 5 V`, `IN2 = GND`, `EN1,2 = JA1`.
+## 6. Güç Vermeden Önce Kontrol Listesi
+- [ ] Basys 3 `JA5/JA11` (`GND`), harici `5 V` `GND` ve lab kartındaki tüm `GND` pinleri birleştirildi.
+- [ ] DHT11 header'ındaki `+5V` yazılı pine **`3.3 V`** verildi (`+ 4.7–10 kΩ` pull-up).
+- [ ] LCD Pin 5 (`RW`) sabit `GND`'ye bağlandı.
+- [ ] L293D header: `IN1A ← JA1`, `IN2A → GND`, `VCC → Harici 5 V`, `GND → Ortak GND`.
+- [ ] `BUZZ+ ← JA7`, `BUZZ- → GND`, LED `GND → GND`.
+- [ ] Potansiyometre: `+5V → 5 V`, `GND → GND`, `POT → LCD Pin 3 (V0)`.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Basys 3 Pin Planı — EE2003 Thermal Sensor Project</title>
+  <title>Basys 3 + Marmara Lab Kartı Pin Planı — EE2003</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -99,8 +99,8 @@
   <div class="wrap">
     <div class="header">
       <div>
-        <h1>Basys 3 Pin Şeması ve Bağlantı Haritası</h1>
-        <p class="sub">EE2003 Temperature Sensor Application · Toplam <strong>45 FPGA pini</strong> (LVCMOS33) · Kaynak: <code>basys3_constraints.xdc</code></p>
+        <h1>Basys 3 + Marmara Lab Kartı Pin Şeması</h1>
+        <p class="sub">EE2003 Temperature Sensor Application · <strong>STM32 &amp; FPGA Hazır Lab Kartı</strong> uyumlu · <strong>45 FPGA pini</strong> (LVCMOS33)</p>
       </div>
       <button class="btn no-print" onclick="window.print()">Yazdır / PDF</button>
     </div>
@@ -108,21 +108,21 @@
     <div class="filters no-print">
       <span style="font-size:12px;color:var(--muted)">Filtre:</span>
       <button class="btn active" data-filter="all">Tümü (45)</button>
-      <button class="btn" data-filter="motor">L293D + Fan</button>
-      <button class="btn" data-filter="lcd">16×2 LCD</button>
+      <button class="btn" data-filter="motor">L293D + Motor</button>
+      <button class="btn" data-filter="lcd">16×2 LCD &amp; Pot</button>
       <button class="btn" data-filter="dht">DHT11</button>
       <button class="btn" data-filter="alert">LED &amp; Buzzer</button>
-      <button class="btn" data-filter="onboard">Kontrol &amp; Dahili</button>
+      <button class="btn" data-filter="onboard">Basys 3 Dahili</button>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <h2>Görsel PMOD &amp; Breadboard Bağlantı Şeması</h2>
+        <h2>Basys 3 PMOD ↔ Marmara Lab Kartı Header Bağlantı Şeması</h2>
         <div class="legend">
-          <span><i class="dot" style="background:var(--c-motor)"></i>PWM (Motor)</span>
-          <span><i class="dot" style="background:var(--c-dht)"></i>INOUT (DHT11)</span>
-          <span><i class="dot" style="background:var(--c-lcd)"></i>LCD Veri</span>
-          <span><i class="dot" style="background:var(--c-ctrl)"></i>LCD Kontrol</span>
+          <span><i class="dot" style="background:var(--c-motor)"></i>FAN_PWM</span>
+          <span><i class="dot" style="background:var(--c-dht)"></i>DHT11 (INOUT)</span>
+          <span><i class="dot" style="background:var(--c-lcd)"></i>LCD D0–D7</span>
+          <span><i class="dot" style="background:var(--c-ctrl)"></i>LCD RS/E</span>
           <span><i class="dot" style="background:var(--c-green)"></i>Yeşil</span>
           <span><i class="dot" style="background:var(--c-yellow)"></i>Sarı</span>
           <span><i class="dot" style="background:var(--c-red)"></i>Kırmızı</span>
@@ -130,9 +130,9 @@
         </div>
       </div>
       <div class="scroll">
-        <svg viewBox="0 0 1120 710">
+        <svg viewBox="0 0 1120 730">
           <text x="155" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">BASYS 3 PMOD SOKETLERİ (FPGA)</text>
-          <text x="860" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">HARİCİ BREADBOARD BİLEŞENLERİ</text>
+          <text x="868" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">MARMARA LAB KARTI HEADERLARI</text>
 
           <g data-group="motor dht alert">
             <rect x="20" y="42" width="275" height="238" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
@@ -171,103 +171,106 @@
             <text x="36" y="615" font-size="13" font-weight="700" fill="var(--fg)">PMOD JC</text>
             <text x="278" y="615" text-anchor="end" font-size="12" fill="var(--muted)">LCD Kontrol (RS / E)</text>
             <g font-family="ui-monospace,monospace" font-size="12">
-              <text x="34" y="644" fill="var(--fg)">JC1 (K17)</text><text x="128" y="644" fill="var(--c-ctrl)" font-weight="600">LCD_RS</text><text x="278" y="644" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="640" r="4" fill="var(--c-ctrl)"/>
-              <text x="34" y="672" fill="var(--fg)">JC2 (M18)</text><text x="128" y="672" fill="var(--c-ctrl)" font-weight="600">LCD_E</text><text x="278" y="672" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="668" r="4" fill="var(--c-ctrl)"/>
+              <text x="34" y="644" fill="var(--foreground)">JC1 (K17)</text><text x="128" y="644" fill="var(--c-ctrl)" font-weight="600">LCD_RS</text><text x="278" y="644" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="640" r="4" fill="var(--c-ctrl)"/>
+              <text x="34" y="672" fill="var(--foreground)">JC2 (M18)</text><text x="128" y="672" fill="var(--c-ctrl)" font-weight="600">LCD_E</text><text x="278" y="672" text-anchor="end" fill="var(--muted)">OUT</text><circle cx="295" cy="668" r="4" fill="var(--c-ctrl)"/>
             </g>
           </g>
 
           <g data-group="motor">
-            <rect x="640" y="42" width="455" height="106" rx="10" fill="var(--bg)" stroke="var(--c-motor)" stroke-width="1.8"/>
-            <text x="658" y="65" font-size="13" font-weight="700" fill="var(--fg)">L293D Motor Sürücü + 5V DC Fan</text>
-            <text x="1078" y="65" text-anchor="end" font-size="12" fill="var(--muted)">~1.53 kHz PWM</text>
-            <circle cx="640" cy="90" r="4" fill="var(--c-motor)"/>
+            <rect x="635" y="42" width="465" height="106" rx="10" fill="var(--bg)" stroke="var(--c-motor)" stroke-width="1.8"/>
+            <text x="653" y="65" font-size="13" font-weight="700" fill="var(--fg)">Lab Kartı — L293D + DC Motor (4-Pin Header)</text>
+            <text x="1084" y="65" text-anchor="end" font-size="12" fill="var(--muted)">~1.53 kHz PWM</text>
+            <circle cx="635" cy="90" r="4" fill="var(--c-motor)"/>
             <g font-family="ui-monospace,monospace" font-size="12">
-              <text x="658" y="94" fill="var(--fg)">Pin 1 (EN1,2) ← JA1 FAN_PWM</text>
-              <text x="658" y="116" fill="var(--muted)">Pin 2 (IN1) = 5V · Pin 7 (IN2) = GND (tek yön)</text>
-              <text x="658" y="136" fill="var(--muted)">Pin 3 &amp; 6 → Fan · Pin 8/16 = Harici 5V · 4,5,12,13 = Ortak GND</text>
+              <text x="653" y="94" fill="var(--fg)">IN1A ← JA1 (J1) FAN_PWM  (hız kontrolü)</text>
+              <text x="653" y="115" fill="var(--muted)">IN2A → GND  (tek yön; ters yön için IN1A↔IN2A değiş)</text>
+              <text x="653" y="136" fill="var(--muted)">VCC → Harici +5 V  ·  GND → Ortak GND (+ JA Pin 5/11)</text>
             </g>
           </g>
 
           <g data-group="alert">
-            <rect x="640" y="160" width="455" height="122" rx="10" fill="var(--bg)" stroke="var(--c-yellow)" stroke-width="1.6"/>
-            <text x="658" y="183" font-size="13" font-weight="700" fill="var(--fg)">Durum LED'leri (220 Ω seri) &amp; Aktif Buzzer</text>
-            <circle cx="640" cy="204" r="4" fill="var(--c-green)"/>
-            <circle cx="640" cy="226" r="4" fill="var(--c-yellow)"/>
-            <circle cx="640" cy="248" r="4" fill="var(--c-red)"/>
-            <circle cx="640" cy="270" r="4" fill="var(--c-buzz)"/>
+            <rect x="635" y="160" width="465" height="122" rx="10" fill="var(--bg)" stroke="var(--c-yellow)" stroke-width="1.6"/>
+            <text x="653" y="183" font-size="13" font-weight="700" fill="var(--fg)">Lab Kartı — LED Header (Dirençli) &amp; Buzzer</text>
+            <circle cx="635" cy="204" r="4" fill="var(--c-green)"/>
+            <circle cx="635" cy="226" r="4" fill="var(--c-yellow)"/>
+            <circle cx="635" cy="248" r="4" fill="var(--c-red)"/>
+            <circle cx="635" cy="270" r="4" fill="var(--c-buzz)"/>
             <g font-family="ui-monospace,monospace" font-size="12">
-              <text x="658" y="208" fill="var(--c-green)">Yeşil LED (+ ← 220 Ω ← JA2, - → GND) · SAFE</text>
-              <text x="658" y="230" fill="var(--c-yellow)">Sarı LED (+ ← 220 Ω ← JA3, - → GND) · WARM (1 Hz)</text>
-              <text x="658" y="252" fill="var(--c-red)">Kırmızı LED (+ ← 220 Ω ← JA4, - → GND) · HOT (4 Hz)</text>
-              <text x="658" y="274" fill="var(--c-buzz)">Aktif Buzzer (+ ← JA7, - → GND) · HOT / CRITICAL</text>
+              <text x="653" y="208" fill="var(--c-green)">Yeşil LED pini ← JA2 (L2)  ·  PCB üzerinde direnç hazır</text>
+              <text x="653" y="230" fill="var(--c-yellow)">Sarı LED pini  ← JA3 (J2)  ·  WARM (1 Hz)</text>
+              <text x="653" y="252" fill="var(--c-red)">Kırmızı LED pini ← JA4 (G2) · HOT (4 Hz) · LED GND→GND</text>
+              <text x="653" y="274" fill="var(--c-buzz)">BUZZ+ ← JA7 (H1) · BUZZ- → Ortak GND</text>
             </g>
           </g>
 
           <g data-group="dht">
-            <rect x="640" y="296" width="455" height="90" rx="10" fill="var(--bg)" stroke="var(--c-dht)" stroke-width="1.8"/>
-            <text x="658" y="319" font-size="13" font-weight="700" fill="var(--fg)">DHT11 Sensörü (4-Pin Çıplak Mavi)</text>
-            <text x="1078" y="319" text-anchor="end" font-size="12" fill="var(--c-dht)">3.3 V + Pull-Up</text>
-            <circle cx="640" cy="346" r="4" fill="var(--c-dht)"/>
+            <rect x="635" y="296" width="465" height="94" rx="10" fill="var(--bg)" stroke="var(--c-dht)" stroke-width="1.8"/>
+            <text x="653" y="319" font-size="13" font-weight="700" fill="var(--fg)">Lab Kartı — DHT11 Header (+5V / DATA / NC / GND)</text>
+            <text x="1084" y="319" text-anchor="end" font-size="12" fill="var(--c-red)" font-weight="600">3.3 V VER!</text>
+            <circle cx="635" cy="346" r="4" fill="var(--c-dht)"/>
             <g font-family="ui-monospace,monospace" font-size="12">
-              <text x="658" y="346" fill="var(--fg)">Pin 1: VCC (3.3V) · Pin 2: DATA ←→ JA8 (K2)</text>
-              <text x="658" y="368" fill="var(--muted)">Pin 3: Boş · Pin 4: GND · Pin 1↔2 arası: 4.7–10 kΩ direnç</text>
+              <text x="653" y="346" fill="var(--fg)">DATA ←→ JA8 (K2)  (+ 3.3 V ile arası 4.7–10 kΩ pull-up)</text>
+              <text x="653" y="368" fill="var(--c-red)">+5V yazılı pin ← JA Pin 6/12 (3.3 V)! · NC: Boş · GND→GND</text>
             </g>
           </g>
 
           <g data-group="lcd">
-            <rect x="640" y="400" width="455" height="288" rx="10" fill="var(--bg)" stroke="var(--c-lcd)" stroke-width="1.8"/>
-            <text x="658" y="424" font-size="13" font-weight="700" fill="var(--fg)">16×2 Paralel LCD (HD44780 — 16 Pin)</text>
-            <text x="1078" y="424" text-anchor="end" font-size="12" fill="var(--c-red)">RW → GND!</text>
-            <circle cx="640" cy="450" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="472" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="494" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="516" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="538" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="560" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="582" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="604" r="4" fill="var(--c-lcd)"/>
-            <circle cx="640" cy="634" r="4" fill="var(--c-ctrl)"/>
-            <circle cx="640" cy="656" r="4" fill="var(--c-ctrl)"/>
+            <rect x="635" y="404" width="465" height="302" rx="10" fill="var(--bg)" stroke="var(--c-lcd)" stroke-width="1.8"/>
+            <text x="653" y="427" font-size="13" font-weight="700" fill="var(--fg)">Lab Kartı — 16×2 LCD (AFFICHAGE LIGNE 1/2) &amp; POT</text>
+            <text x="1084" y="427" text-anchor="end" font-size="12" fill="var(--c-red)" font-weight="600">RW → GND!</text>
+            <circle cx="635" cy="452" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="474" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="496" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="518" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="540" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="562" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="584" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="606" r="4" fill="var(--c-lcd)"/>
+            <circle cx="635" cy="636" r="4" fill="var(--c-ctrl)"/>
+            <circle cx="635" cy="658" r="4" fill="var(--c-ctrl)"/>
             <g font-family="ui-monospace,monospace" font-size="12">
-              <text x="658" y="454" fill="var(--fg)">Pin 7  (D0) ← JB1 (A14)</text>
-              <text x="658" y="476" fill="var(--fg)">Pin 8  (D1) ← JB2 (A16)</text>
-              <text x="658" y="498" fill="var(--fg)">Pin 9  (D2) ← JB3 (B15)</text>
-              <text x="658" y="520" fill="var(--fg)">Pin 10 (D3) ← JB4 (B16)</text>
-              <text x="658" y="542" fill="var(--fg)">Pin 11 (D4) ← JB7 (A15)</text>
-              <text x="658" y="564" fill="var(--fg)">Pin 12 (D5) ← JB8 (A17)</text>
-              <text x="658" y="586" fill="var(--fg)">Pin 13 (D6) ← JB9 (C15)</text>
-              <text x="658" y="608" fill="var(--fg)">Pin 14 (D7) ← JB10 (C16)</text>
-              <text x="658" y="638" fill="var(--c-ctrl)">Pin 4  (RS) ← JC1 (K17)</text>
-              <text x="658" y="660" fill="var(--c-ctrl)">Pin 6  (E)  ← JC2 (M18)</text>
-              <line x1="868" y1="440" x2="868" y2="668" stroke="var(--border)" stroke-width="1"/>
-              <text x="884" y="458" fill="var(--muted)">Pin 1  (VSS): GND</text>
-              <text x="884" y="484" fill="var(--muted)">Pin 2  (VDD): 5V</text>
-              <text x="884" y="510" fill="var(--fg)">Pin 3  (V0):  10 kΩ Pot orta</text>
-              <text x="884" y="536" fill="var(--c-red)" font-weight="600">Pin 5  (RW):  GND (sabit)</text>
-              <text x="884" y="562" fill="var(--muted)">Pin 15 (A):   5V + 220 Ω</text>
-              <text x="884" y="588" fill="var(--muted)">Pin 16 (K):   GND</text>
-              <text x="884" y="628" fill="var(--muted)">Pot yan uçlar: 5V &amp; GND</text>
-              <text x="884" y="652" fill="var(--muted)">(Kontrast ayarı için)</text>
+              <text x="653" y="456" fill="var(--fg)">Pin 7  (D0) ← JB1 (A14)</text>
+              <text x="653" y="478" fill="var(--fg)">Pin 8  (D1) ← JB2 (A16)</text>
+              <text x="653" y="500" fill="var(--fg)">Pin 9  (D2) ← JB3 (B15)</text>
+              <text x="653" y="522" fill="var(--fg)">Pin 10 (D3) ← JB4 (B16)</text>
+              <text x="653" y="544" fill="var(--fg)">Pin 11 (D4) ← JB7 (A15)</text>
+              <text x="653" y="566" fill="var(--fg)">Pin 12 (D5) ← JB8 (A17)</text>
+              <text x="653" y="588" fill="var(--fg)">Pin 13 (D6) ← JB9 (C15)</text>
+              <text x="653" y="610" fill="var(--fg)">Pin 14 (D7) ← JB10 (C16)</text>
+              <text x="653" y="640" fill="var(--c-ctrl)">Pin 4  (RS) ← JC1 (K17)</text>
+              <text x="653" y="662" fill="var(--c-ctrl)">Pin 6  (E)  ← JC2 (M18)</text>
+              <line x1="864" y1="442" x2="864" y2="690" stroke="var(--border)" stroke-width="1"/>
+              <text x="878" y="458" fill="var(--muted)">Pin 1  (VSS): GND</text>
+              <text x="878" y="482" fill="var(--muted)">Pin 2  (VDD): 5V</text>
+              <text x="878" y="506" fill="var(--fg)">Pin 3  (V0):  POT çıkışı</text>
+              <text x="878" y="530" fill="var(--c-red)" font-weight="600">Pin 5  (RW):  GND (sabit)</text>
+              <text x="878" y="554" fill="var(--muted)">Pin 15 (A):   5V + 220 Ω</text>
+              <text x="878" y="578" fill="var(--muted)">Pin 16 (K):   GND</text>
+              <line x1="878" y1="598" x2="1084" y2="598" stroke="var(--border)" stroke-width="1"/>
+              <text x="878" y="620" font-weight="600" fill="var(--fg)">Hazır Pot Header:</text>
+              <text x="878" y="642" fill="var(--muted)">+5V → 5 V</text>
+              <text x="878" y="662" fill="var(--muted)">POT → LCD Pin 3 (V0)</text>
+              <text x="878" y="682" fill="var(--muted)">GND → Ortak GND</text>
             </g>
           </g>
 
           <g fill="none" stroke-width="2.4" stroke-linecap="round">
-            <path data-wire="motor" d="M 295 90 L 640 90" stroke="var(--c-motor)"/>
-            <path data-wire="alert" d="M 295 118 C 430 118, 490 204, 640 204" stroke="var(--c-green)"/>
-            <path data-wire="alert" d="M 295 146 C 420 146, 480 226, 640 226" stroke="var(--c-yellow)"/>
-            <path data-wire="alert" d="M 295 174 C 410 174, 470 248, 640 248" stroke="var(--c-red)"/>
-            <path data-wire="alert" d="M 295 202 C 400 202, 460 270, 640 270" stroke="var(--c-buzz)"/>
-            <path data-wire="dht" d="M 295 230 C 430 230, 470 346, 640 346" stroke="var(--c-dht)" stroke-dasharray="7 4"/>
-            <path data-wire="lcd" d="M 295 350 C 420 350, 500 450, 640 450" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 376 C 420 376, 500 472, 640 472" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 402 C 420 402, 500 494, 640 494" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 428 C 420 428, 500 516, 640 516" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 454 C 420 454, 500 538, 640 538" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 480 C 420 480, 500 560, 640 560" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 506 C 420 506, 500 582, 640 582" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 532 C 420 532, 500 604, 640 604" stroke="var(--c-lcd)"/>
-            <path data-wire="lcd" d="M 295 640 C 420 640, 510 634, 640 634" stroke="var(--c-ctrl)"/>
-            <path data-wire="lcd" d="M 295 668 C 420 668, 510 656, 640 656" stroke="var(--c-ctrl)"/>
+            <path data-wire="motor" d="M 295 90 L 635 90" stroke="var(--c-motor)"/>
+            <path data-wire="alert" d="M 295 118 C 430 118, 490 204, 635 204" stroke="var(--c-green)"/>
+            <path data-wire="alert" d="M 295 146 C 420 146, 480 226, 635 226" stroke="var(--c-yellow)"/>
+            <path data-wire="alert" d="M 295 174 C 410 174, 470 248, 635 248" stroke="var(--c-red)"/>
+            <path data-wire="alert" d="M 295 202 C 400 202, 460 270, 635 270" stroke="var(--c-buzz)"/>
+            <path data-wire="dht" d="M 295 230 C 430 230, 470 346, 635 346" stroke="var(--c-dht)" stroke-dasharray="7 4"/>
+            <path data-wire="lcd" d="M 295 350 C 420 350, 500 452, 635 452" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 376 C 420 376, 500 474, 635 474" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 402 C 420 402, 500 496, 635 496" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 428 C 420 428, 500 518, 635 518" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 454 C 420 454, 500 540, 635 540" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 480 C 420 480, 500 562, 635 562" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 506 C 420 506, 500 584, 635 584" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 532 C 420 532, 500 606, 635 606" stroke="var(--c-lcd)"/>
+            <path data-wire="lcd" d="M 295 640 C 420 640, 510 636, 635 636" stroke="var(--c-ctrl)"/>
+            <path data-wire="lcd" d="M 295 668 C 420 668, 510 658, 635 658" stroke="var(--c-ctrl)"/>
           </g>
         </svg>
       </div>
@@ -281,7 +284,7 @@
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Port Adı</th><th>Yön</th><th>FPGA Pini</th><th>Kart / PMOD</th><th>Bağlantı &amp; Görev</th></tr>
+            <tr><th>Port Adı</th><th>Yön</th><th>FPGA Pini</th><th>Kart / PMOD</th><th>Lab Kartı Bağlantısı &amp; Görev</th></tr>
           </thead>
           <tbody id="tb"></tbody>
         </table>
@@ -289,14 +292,14 @@
     </div>
 
     <div class="card">
-      <h2>Güç Vermeden Önce Kontrol Listesi</h2>
+      <h2>Güç Vermeden Önce Kontrol Listesi (Lab Kartı)</h2>
       <ul class="checks">
-        <li><strong>Ortak GND:</strong> Basys 3 GND ile harici 5 V kaynağın GND hattını birleştir.</li>
+        <li><strong>Ortak GND:</strong> Basys 3 JA Pin 5/11 ile harici 5 V kaynağın GND'sini ve lab kartındaki tüm GND pinlerini birleştir.</li>
+        <li><strong>DHT11'e 3.3 V ver:</strong> Kart üzerinde +5V yazsa da Basys 3'ü korumak için JA Pin 6/12'den 3.3 V bağla (+ 4.7–10 kΩ pull-up).</li>
         <li><strong>LCD RW → GND:</strong> 5 V geri beslemesini önlemek için LCD Pin 5 doğrudan GND'de olmalı.</li>
-        <li><strong>DHT11 3.3 V + Pull-Up:</strong> Pin 1 → 3.3 V, Pin 1–2 arasına 4.7–10 kΩ direnç tak.</li>
-        <li><strong>LCD Kontrast:</strong> Pin 3 (V0) ucuna 10 kΩ potansiyometre bağla (yan uçlar 5 V &amp; GND).</li>
-        <li><strong>L293D:</strong> IN1=5 V, IN2=GND, EN1,2=JA1 (~1.53 kHz). Motor uçlarına ters 1N4007 ekstra güvenliktir.</li>
-        <li><strong>LED Dirençleri:</strong> 3 harici LED ve LCD Pin 15 arka ışığına 220 Ω seri direnç bağla.</li>
+        <li><strong>L293D 4-Pin Header:</strong> IN1A ← JA1, IN2A → GND, VCC → Harici 5 V, GND → Ortak GND.</li>
+        <li><strong>Hazır LED &amp; Buzzer:</strong> LED dirençleri PCB'de hazır; BUZZ+ ← JA7, BUZZ- → GND, LED GND → GND.</li>
+        <li><strong>Hazır Potansiyometre:</strong> +5V → 5 V, GND → GND, POT → LCD Pin 3 (V0).</li>
       </ul>
     </div>
   </div>
@@ -314,12 +317,12 @@
       { p:"SW14_9[3]", d:"IN", fpga:"W2", loc:"Switch 12", desc:"Test sıcaklığı bit 3", g:"onboard" },
       { p:"SW14_9[4]", d:"IN", fpga:"U1", loc:"Switch 13", desc:"Test sıcaklığı bit 4", g:"onboard" },
       { p:"SW14_9[5]", d:"IN", fpga:"T1", loc:"Switch 14", desc:"Test sıcaklığı bit 5 (MSB)", g:"onboard" },
-      { p:"FAN_PWM", d:"OUT", fpga:"J1", loc:"JA1", desc:"L293D Pin 1 (EN1,2) — ~1.53 kHz PWM (%0/%50/%100)", g:"motor" },
-      { p:"LED_GREEN", d:"OUT", fpga:"L2", loc:"JA2", desc:"Yeşil LED + (220 Ω seri) → GND (SAFE)", g:"alert" },
-      { p:"LED_YELLOW", d:"OUT", fpga:"J2", loc:"JA3", desc:"Sarı LED + (220 Ω seri) → GND (WARM, 1 Hz)", g:"alert" },
-      { p:"LED_RED", d:"OUT", fpga:"G2", loc:"JA4", desc:"Kırmızı LED + (220 Ω seri) → GND (HOT, 4 Hz)", g:"alert" },
-      { p:"BUZZER", d:"OUT", fpga:"H1", loc:"JA7", desc:"Aktif Buzzer + → GND (HOT sürekli / CRITICAL bip)", g:"alert" },
-      { p:"DHT11_DATA", d:"INOUT", fpga:"K2", loc:"JA8", desc:"4-pin DHT11 Pin 2 (DATA) + 4.7–10 kΩ pull-up (3.3V)", g:"dht" },
+      { p:"FAN_PWM", d:"OUT", fpga:"J1", loc:"JA1", desc:"Lab Kartı L293D header → IN1A (IN2A=GND, VCC=5V, ~1.53 kHz)", g:"motor" },
+      { p:"LED_GREEN", d:"OUT", fpga:"L2", loc:"JA2", desc:"Lab Kartı Yeşil LED pini (direnç PCB'de hazır, SAFE)", g:"alert" },
+      { p:"LED_YELLOW", d:"OUT", fpga:"J2", loc:"JA3", desc:"Lab Kartı Sarı LED pini (direnç PCB'de hazır, WARM 1 Hz)", g:"alert" },
+      { p:"LED_RED", d:"OUT", fpga:"G2", loc:"JA4", desc:"Lab Kartı Kırmızı LED pini (direnç PCB'de hazır, HOT 4 Hz)", g:"alert" },
+      { p:"BUZZER", d:"OUT", fpga:"H1", loc:"JA7", desc:"Lab Kartı BUZZ+ (BUZZ- → GND, HOT sürekli / CRITICAL bip)", g:"alert" },
+      { p:"DHT11_DATA", d:"INOUT", fpga:"K2", loc:"JA8", desc:"Lab Kartı DHT11 DATA (+5V pinine 3.3 V ver, 4.7–10 kΩ pull-up)", g:"dht" },
       { p:"LCD_DATA[0]", d:"OUT", fpga:"A14", loc:"JB1", desc:"16×2 LCD Pin 7 (D0)", g:"lcd" },
       { p:"LCD_DATA[1]", d:"OUT", fpga:"A16", loc:"JB2", desc:"16×2 LCD Pin 8 (D1)", g:"lcd" },
       { p:"LCD_DATA[2]", d:"OUT", fpga:"B15", loc:"JB3", desc:"16×2 LCD Pin 9 (D2)", g:"lcd" },
