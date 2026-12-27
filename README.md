@@ -1,72 +1,60 @@
-# 🚀 EE2003 Digital Design – Week 10 İlerleme ve Görev Dağılımı
-**Proje:** Temperature Sensor Application (Grup 3)  
-**Hedef:** İlk Tasarımın Hazırlanması, Temel VHDL Modüllerinin Kodlanması, RTL Şeması ve Baseline Simülasyonlar
+# Temperature Sensor Application — EE2003 Digital Design
 
----
+Autonomous FPGA-based temperature monitoring and active cooling system written in pure VHDL for the **Digilent Basys 3 (Artix-7 XC7A35T-1CPG236C)** board and **Marmara University STM32 & FPGA Lab Board**.
 
-## 📋 10. Hafta Genel Hedeflerimiz
-Lab kılavuzu ve proje teklifimiz doğrultusunda bu hafta laboratuvarda hocaya şu 3 temel çıktıyı sunmamız gerekiyor:
-1. **Temel VHDL Modülleri:** Sentezlenebilir (synthesizable) ve hatasız derlenen çekirdek modüller (`input_sync`, `temp_mux`, `thermal_ctrl_fsm`, `pwm_gen`, `led_buzzer_ctrl`).
-2. **RTL Devre Şeması:** Vivado *Elaborated Design* üzerinden çıkarılmış; Flip-Flop, Counter, MUX ve Comparator bloklarını gösteren devre şeması.
-3. **Baseline Simülasyonlar:** Test modu (`SW15 = 1`) aktifken sıcaklık geçişlerini, $1^\circ\text{C}$ histerezis davranışını ve `CRITICAL` durum kilitlemesini doğrulayan Vivado dalga formu (waveform) çıktıları.
+## Repository Structure
 
----
+```text
+fpga_project/
+├── src/                         # Synthesizable VHDL design modules (8 files)
+│   ├── top_thermal_system.vhd   # Top-level structural integration + 7-seg backup display
+│   ├── input_sync.vhd           # 2-stage D flip-flop input synchronizers
+│   ├── dht11_fsm.vhd            # 1-Wire DHT11 protocol FSM (glitch filter, checksum, watchdog)
+│   ├── temp_mux.vhd             # 2-to-1 8-bit temperature source MUX (live vs. SW15 test mode)
+│   ├── thermal_ctrl_fsm.vhd     # 5-state Moore FSM (1 °C hysteresis + CRITICAL latch)
+│   ├── fan_pwm_ctrl.vhd         # 1 kHz L293D PWM generator (0% / 65% / 100%)
+│   ├── led_buzzer_ctrl.vhd      # 1 Hz / 4 Hz LED timers + Active-LOW buzzer logic
+│   └── lcd_controller.vhd       # HD44780 16×2 parallel LCD FSM + Double Dabble BCD/ASCII
+├── constraints/
+│   └── basys3.xdc               # Verified Basys 3 pin & clock constraints (44 I/O pins)
+├── sim/                         # VHDL simulation testbenches & waveform config
+│   ├── tb_thermal_system.vhd    # Core system integration testbench (13 phases)
+│   ├── tb_dht11_fsm.vhd         # DHT11 unit testbench (valid, bad checksum, timeout)
+│   ├── tb_lcd_controller.vhd    # LCD unit testbench (init, TEMP/HUM, invalid "--", states)
+│   └── tb_thermal_system_behav.wcfg
+├── vivado/thermal_system_vhdl/  # Executable Vivado project archive (.xpr + .srcs)
+└── docs/
+    ├── PIN_PLAN.md              # Complete 44-pin Basys 3 & lab board wiring table
+    └── reports/                 # Vivado utilization, timing, DRC & power reports
+```
 
-## 👥 Ekip İçi Görev Dağılımı
+## System Behavior Summary
 
-### 1. Ömer Arda Sevim – *Project Lead & System Architect*
-* **Görevler:**
-  * Tüm alt modüllerin port isimlerinin, sinyal yönlerinin ve bit genişliklerinin blok diyagramla birebir uyumlu olmasını denetlemek.
-  * Vivado projesinin klasör ve modül hiyerarşisini (`top_thermal_system` altında alt modüller) düzenlemek.
-  * Lab sunumu için Vivado RTL şemasını ve simülasyon ekran görüntülerini derleyip sunum akışını hazırlamak.
-* **Teslimat:** Düzenlenmiş Vivado proje iskeleti ve lab sunum dokümantasyonu.
+| State | Code | Temp Threshold | Fan (`motor_in1`) | LEDs | Buzzer (Active-LOW) | LCD Line 2 |
+| :--- | :---: | :--- | :---: | :--- | :--- | :--- |
+| **IDLE** | `000` | `sw_en = 0` or `btn_rst = 1` | 0% | All OFF | Silent (`1`) | `FAN: OFF (IDLE)` |
+| **SAFE** | `001` | ≤ 30 °C (down ≤ 29 °C) | 0% | Green steady | Silent (`1`) | `FAN: OFF` |
+| **WARM** | `010` | 31–34 °C (down ≤ 34 °C) | 65% (1 kHz) | Yellow 1 Hz | Silent (`1`) | `FAN: SLOW` |
+| **HOT** | `011` | 35–44 °C | 100% | Red 4 Hz | Continuous (`0`) | `FAN: FAST` |
+| **CRITICAL** | `100` | ≥ 45 °C *(latched)* | 0% | All OFF | 0.5 s beep (`not clk_1hz`) | `SHUTDOWN!` |
 
-### 2. Mehmet Ali Şimşek – *Control Unit & FSM Designer*
-* **Görevler:**
-  * `thermal_ctrl_fsm.vhd` modülünü **iki süreçli (two-process)** Moore FSM yapısında kodlamak (senkron durum kaydedicisi + kombinasyonel sonraki durum/çıkış mantığı).
-  * 5 durumu (`IDLE`: `000`, `SAFE`: `001`, `WARM`: `010`, `HOT`: `011`, `CRITICAL`: `100`) ve eşik değerlerini ($30^\circ\text{C}$, $35^\circ\text{C}$, $45^\circ\text{C}$) tanımlamak.
-  * Aşağı yönlü geçişlerde $1^\circ\text{C}$ histerezis mantığını (`WARM` $\rightarrow$ `SAFE` için $T \le 29^\circ\text{C}$, `HOT` $\rightarrow$ `WARM` için $T \le 34^\circ\text{C}$) eklemek.
-  * `CRITICAL` durumuna geçildiğinde sıcaklık düşse bile fanın kapalı kilitli (latched) kalmasını ve yalnızca `BTNC = 1` veya `SW0 = 0` ile `IDLE` durumuna dönmesini sağlamak.
-* **Teslimat:** `thermal_ctrl_fsm.vhd` dosyası.
+## Key Hardware Highlights
 
-### 3. Muhammed Ali Akyol – *Datapath & Logic Module Designer*
-* **Görevler:**
-  * `input_sync.vhd`: `SW0`, `SW1`, `BTNC`, `SW15` ve `SW14–SW9` girişleri için 2 aşamalı D Flip-Flop senkronizörlerini yazmak.
-  * `temp_mux.vhd`: `SW15` seçici sinyaline göre DHT11 canlı verisi ile 6-bit test sıcaklığı (`00` & `SW14–SW9`) arasında seçim yapan 2-to-1 8-bit MUX modülünü kodlamak.
-  * `pwm_gen.vhd`: 100 MHz saat ile çalışan 10-bit serbest sayıcı ve Duty-Cycle MUX kullanarak `%0` (OFF), `%50` (SLOW) ve `~%100` (FAST) `FAN_PWM` çıkışlarını üretmek.
-  * `led_buzzer_ctrl.vhd`: 1 Hz (sarı LED), 4 Hz (kırmızı LED) ve periyodik bip (CRITICAL buzzer) saat bölücü sayaçlarını ve çıkış DEMUX mantığını kodlamak.
-* **Teslimat:** `input_sync.vhd`, `temp_mux.vhd`, `pwm_gen.vhd` ve `led_buzzer_ctrl.vhd` dosyaları.
+- **Single Clock Domain:** All synchronous logic runs on `100 MHz` (`W5`) with zero gated clocks and zero latches.
+- **L293D-Compatible PWM:** `1 kHz` switching frequency (`65%` duty in `WARM` for reliable startup torque), `motor_in2` driven to `'0'` from FPGA.
+- **Active-LOW Buzzer:** Output defaults to `'1'` (silent) and pulls to `'0'` to sound.
+- **DHT11 Reliability:** 2-stage synchronizer + `1 µs` glitch filter, `20 ms` start pulse, `8-bit` mod-256 checksum holding registers, and `10 ms` watchdog timeout.
+- **16×2 Parallel LCD + Backup 7-Segment:** Shows `TEMP: XX C` / `HUM:  XX %` (or `--` until first valid reading). Backup Basys 3 7-segment displays `XX-S` (temp + state code) or `XXrH` (humidity).
+- **Faulty Lab-Board Switch Workaround:** `sw_en` mapped to `SW2 (W16)` and `sw_mode` mapped to `SW4 (W15)` (restore to `V17` / `V16` on a healthy Basys 3).
 
-### 4. Vahip Kutay Bulut – *Hardware Implementation & Integration Lead*
-* **Görevler:**
-  * Üst seviye bağlantı dosyası olan `top_thermal_system.vhd` şablonunu oluşturup yazılan alt modülleri port-map ile birleştirmek (DHT11 ve LCD pinlerini şimdilik dummy/sabit test sinyalleriyle bağlamak).
-  * Digilent Basys 3 kartı için `basys3_constraints.xdc` pin dosyasını hazırlamak (`CLK_100MHz`, switchler, `BTNC` ve dahili/harici LED-Buzzer-PWM pin atamaları).
-  * Donanım bileşenlerinin (DHT11, 16x2 LCD, L298N/MOSFET sürücü, 1N4007 diyot, 220 $\Omega$ dirençler, 10 k$\Omega$ potansiyometre) fiziksel bağlantı şemasını ve tedarik kontrolünü tamamlamak.
-* **Teslimat:** `top_thermal_system.vhd` ve `basys3_constraints.xdc` dosyaları.
+## Team Members (EE2003 — Group 3)
 
-### 5. Can Arda Ceylan – *Simulation & Verification Engineer*
-* **Görevler:**
-  * `thermal_ctrl_fsm`, `pwm_gen` ve `led_buzzer_ctrl` modülleri için birim testbench (`_tb.vhd`) dosyalarını yazmak.
-  * Üst seviye sistem testbench'inde `SW15 = 1` test modunu aktif ederek sıcaklığı $28^\circ\text{C} \rightarrow 46^\circ\text{C} \rightarrow 28^\circ\text{C}$ aralığında süpürmek (sweep).
-  * Histerezis sınırlarını ($30^\circ\text{C}/29^\circ\text{C}$ ve $35^\circ\text{C}/34^\circ\text{C}$), `CRITICAL` kilitlemesini ve `BTNC` reset davranışını simülasyon dalga formlarında doğrulamak.
-* **Teslimat:** Testbench dosyaları ve doğrulama dalga formu (waveform) ekran görüntüleri.
+| Name | Student ID | Role |
+| :--- | :---: | :--- |
+| Muhammed Ali Akyol | 150724033 | Datapath & Logic Module Designer |
+| Vahip Kutay Bulut | 150724071 | Hardware Implementation & Integration Lead |
+| Can Arda Ceylan | 150724044 | Simulation & Verification Engineer |
+| Mehmet Ali Şimşek | 150724034 | Control Unit & FSM Designer |
+| Ömer Arda Sevim | 150724068 | Project Lead & System Architect |
 
----
-
-## ⚙️ Ortak Kodlama Standartları (Entegrasyon Sorunu Yaşamamak İçin)
-* **Tek Saat Alanı (Single Clock Domain):** Tüm senkron bloklar yalnızca `CLK_100MHz` yükselen kenarında (`rising_edge(CLK_100MHz)`) tetiklenecektir. *Gated clock* kesinlikle kullanılmayacaktır.
-* **Durum Kodlaması (3-Bit State Vector):**
-  * `IDLE`: `"000"`
-  * `SAFE`: `"001"`
-  * `WARM`: `"010"`
-  * `HOT`: `"011"`
-  * `CRITICAL`: `"100"`
-  * Kullanılmayan durumlar (`"101"`, `"110"`, `"111"`) güvenli kurtarma (safe fallback) olarak `IDLE` durumuna yönlendirilecektir.
-* **Sıcaklık Veri Tipi:** Tüm sıcaklık sinyalleri 8-bit `std_logic_vector(7 downto 0)` (`unsigned` karşılaştırma ile $0\text{–}63^\circ\text{C}$ aralığında) olarak taşınacaktır.
-
----
-
-## ⏳ Zaman Planı
-* **Kodlama Teslimi:** Alt modüllerin (`fsm`, `mux`, `pwm`, `led_buzzer`, `sync`) tamamlanıp ortak repoya/klasöre yüklenmesi.
-* **Entegrasyon & Simülasyon:** `top_thermal_system` birleştirmesi, sentez kontrolü ve simülasyon testlerinin tamamlanması.
-* **Lab Günü:** RTL şeması, VHDL kodları ve simülasyon sonuçlarının hocaya sunumu.
+See [`docs/PIN_PLAN.md`](docs/PIN_PLAN.md) for the complete 44-pin wiring reference.

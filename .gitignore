@@ -3,14 +3,27 @@
 *.cache/
 *.hw/
 *.ip_user_files/
+*.ipdefs/
 *.runs/
 *.sim/
 *.gen/
 *.tmp/
+vivado/**/.Xil/
+vivado/**/*.cache/
+vivado/**/*.hw/
+vivado/**/*.ip_user_files/
+vivado/**/*.ipdefs/
+vivado/**/*.runs/
+vivado/**/*.sim/
+vivado/**/*.gen/
 
-# Vivado log and journal files
+# Vivado logs, journals, waveforms and bitstreams
 vivado*.jou
 vivado*.log
 vivado*.str
 *.backup.jou
 *.backup.log
+*.wdb
+*.bit
+*.pb
+*.dcp
