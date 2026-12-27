@@ -23,9 +23,11 @@ fpga_project/
 │   ├── tb_lcd_controller.vhd    # LCD unit testbench (init, TEMP/HUM, invalid "--", states)
 │   └── tb_thermal_system_behav.wcfg
 ├── vivado/thermal_system_vhdl/  # Executable Vivado project archive (.xpr + .srcs)
-└── docs/
-    ├── PIN_PLAN.md              # Complete 44-pin Basys 3 & lab board wiring table
-    └── reports/                 # Vivado utilization, timing, DRC & power reports
+├── docs/
+│   ├── PIN_PLAN.md              # Complete 44-pin Basys 3 & lab board wiring table
+│   └── reports/                 # Vivado utilization, timing, DRC & power reports
+└── report/
+    └── EE2003_Final_Report.tex  # Overleaf-ready final LaTeX report (11 pages, TikZ diagrams)
 ```
 
 ## System Behavior Summary
@@ -46,6 +48,7 @@ fpga_project/
 - **DHT11 Reliability:** 2-stage synchronizer + `1 µs` glitch filter, `20 ms` start pulse, `8-bit` mod-256 checksum holding registers, and `10 ms` watchdog timeout.
 - **16×2 Parallel LCD + Backup 7-Segment:** Shows `TEMP: XX C` / `HUM:  XX %` (or `--` until first valid reading). Backup Basys 3 7-segment displays `XX-S` (temp + state code) or `XXrH` (humidity).
 - **Faulty Lab-Board Switch Workaround:** `sw_en` mapped to `SW2 (W16)` and `sw_mode` mapped to `SW4 (W15)` (restore to `V17` / `V16` on a healthy Basys 3).
+- **Power & Voltage Safety:** External `12 V` battery with a `5 V` voltage regulator powers the L293D motor driver and LCD (with common `GND` tied to Basys 3); DHT11 is powered at `3.3 V` and LCD `RW` is tied to `GND`.
 
 ## Team Members (EE2003 — Group 3)
 

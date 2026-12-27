@@ -1,0 +1,1101 @@
+% ============================================================================
+% Marmara University - EE 2003 Digital Design Laboratory (Fall 2026-2027)
+% Group 3 - Final Project Report (Overleaf pdfLaTeX Ready, Max 15 Pages)
+%
+% >>> UPDATE THIS SINGLE LINE ONCE YOUR YOUTUBE DEMO VIDEO IS UPLOADED <<<
+\newcommand{\VideoURL}{https://youtu.be/INSERT-YOUR-VIDEO-ID-HERE}
+% ============================================================================
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=1.9cm,right=1.9cm,top=1.9cm,bottom=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{hyperref}
+
+% --- Color Palette (Formal Academic Navy & Slate) ---
+\definecolor{Navy}{RGB}{18,48,88}
+\definecolor{BlueAcc}{RGB}{32,96,158}
+\definecolor{Slate}{RGB}{75,85,99}
+\definecolor{LightBg}{RGB}{243,246,250}
+\definecolor{WarnBg}{RGB}{255,248,231}
+\definecolor{WarnBorder}{RGB}{194,120,3}
+\definecolor{CodeBg}{RGB}{247,248,250}
+\definecolor{CodeFrame}{RGB}{209,213,219}
+\definecolor{CodeKw}{RGB}{22,68,145}
+\definecolor{CodeCm}{RGB}{90,115,90}
+\definecolor{CodeStr}{RGB}{153,51,51}
+\definecolor{OkGreen}{RGB}{22,120,62}
+\definecolor{WarmYel}{RGB}{196,130,8}
+\definecolor{HotRed}{RGB}{185,28,28}
+\definecolor{CritDark}{RGB}{90,16,32}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=BlueAcc,
+  citecolor=Navy,
+  pdftitle={EE 2003 Final Report - Group 3 - Temperature Sensor Application},
+  pdfauthor={Group 3 - Marmara University EEE}
+}
+
+% --- Header / Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Slate}\textbf{EE 2003} --- Digital Design Laboratory (Fall 2026--2027)}
+\fancyhead[R]{\small\color{Slate}Group 3: Temperature Sensor Application}
+\fancyfoot[L]{\small\color{Slate}Marmara University, Dept. of Electrical \& Electronics Engineering}
+\fancyfoot[R]{\small\color{Slate}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Section Spacing ---
+\titleformat{\section}{\large\bfseries\color{Navy}}{\thesection.}{0.5em}{}[\vspace{-0.35em}\rule{\linewidth}{0.6pt}]
+\titleformat{\subsection}{\normalsize\bfseries\color{BlueAcc}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{3pt}
+
+% --- Paragraph & List Spacing ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.0pt}
+\setlist[itemize]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.6em}
+\captionsetup{font=small,labelfont={bf,color=Navy},skip=4pt}
+
+% --- VHDL Listings Style ---
+\lstdefinestyle{vhdlstyle}{
+  language=VHDL,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{CodeFrame},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{CodeKw}\bfseries,
+  commentstyle=\color{CodeCm}\itshape,
+  stringstyle=\color{CodeStr},
+  numbers=left,
+  numberstyle=\tiny\color{Slate},
+  numbersep=5pt,
+  stepnumber=1,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=2,
+  xleftmargin=12pt,
+  framexleftmargin=12pt,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+% --- Reusable Callout Helper ---
+\newcommand{\callout}[3]{%
+  \begin{center}
+  \setlength{\fboxsep}{6pt}%
+  \fcolorbox{#1}{#2}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+    #3
+    \end{minipage}%
+  }
+  \end{center}
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ============================================================================
+% TITLE BLOCK (PAGE 1)
+% ============================================================================
+\begin{center}
+  {\small\bfseries\color{Slate}MARMARA UNIVERSITY \quad|\quad FACULTY OF ENGINEERING \quad|\quad DEPT.\ OF ELECTRICAL \& ELECTRONICS ENGINEERING}\\[2pt]
+  {\small\color{BlueAcc}\textbf{EE 2003 --- Digital Design Laboratory \quad|\quad Fall 2026--2027 \quad|\quad Project Suggestion 5 (Group 3)}}\\[8pt]
+  {\LARGE\bfseries\color{Navy}Automated Thermal Monitoring and Fan Control\\[2pt]System on Artix-7 FPGA}\\[6pt]
+  {\small\color{Slate}\textbf{Instructor:} Assoc.\ Prof.\ Dr.\ Salih Bayar \qquad \textbf{Lab Assistant:} Res.\ Asst.\ O\u{g}uzhan \c{C}ift\c{c}i}\\[4pt]
+  {\small\color{Slate}\textbf{Target Hardware:} Digilent Basys 3 (XC7A35T-1CPG236C) \& Marmara University STM32 \& FPGA Lab Board}
+\end{center}
+
+\vspace{2pt}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}clll@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{\#} & \textbf{Student Name} & \textbf{Student ID} & \textbf{Primary Role} \\
+\midrule
+1 & \"Omer Arda Sevim       & 150724068 & Project Lead \& System Architect \\
+2 & Vahip Kutay Bulut       & 150724071 & Hardware Implementation \& Integration Lead \\
+3 & Mehmet Ali \c{S}im\c{s}ek & 150724034 & Control Unit \& FSM Designer \\
+4 & Muhammed Ali Akyol      & 150724033 & Datapath \& Logic Module Designer \\
+5 & Can Arda Ceylan         & 150724044 & Simulation \& Verification Engineer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-4pt}
+\callout{WarnBorder}{WarnBg}{%
+  \small
+  \textbf{\color{WarnBorder}Project Deliverables Quick Access}\\[2pt]
+  \textbf{Demo Video (YouTube):} \href{\VideoURL}{\texttt{\VideoURL}} \textit{(placeholder --- update \texttt{\textbackslash VideoURL} near the top of this \texttt{.tex} file before PDF export)}\\
+  \textbf{Source Code Repository (GitHub):} \url{https://github.com/CanArda0166/fpga_project} \quad (Vivado executable archive attached as \texttt{.zip})
+}
+
+% ============================================================================
+% SECTION 1: ABSTRACT & PROJECT OVERVIEW
+% ============================================================================
+\section{Abstract and Project Overview}
+This report documents the design, VHDL implementation, simulation verification, and physical hardware deployment of an automated closed-loop thermal monitoring and cooling system targeting the \textbf{Digilent Basys~3} Artix-7 FPGA board (\texttt{XC7A35T-1CPG236C}). Developed for EE~2003 Digital Design Laboratory (Project Suggestion~5), the system continuously samples ambient temperature and relative humidity from a bare 4-pin \textbf{DHT11} sensor via a custom hardware 1-Wire open-drain protocol controller, classifies the thermal condition using a \textbf{5-state Moore finite state machine (FSM)} with $1^\circ\text{C}$ downward hysteresis and a latched emergency shutdown state, and drives three external actuators/indicators mounted on the Marmara University ``STM32 \& FPGA'' laboratory board: a \textbf{5\,V DC cooling fan} controlled via an \textbf{L293D} dual H-bridge driver using 1\,kHz pulse-width modulation (PWM), \textbf{three status LEDs} with dual-speed flashing, an \textbf{Active-LOW piezo buzzer}, and a \textbf{16$\times$2 HD44780-compatible parallel LCD} complemented by the Basys~3 onboard 7-segment display and diagnostic LEDs.
+
+The entire design operates within a \textbf{single 100\,MHz synchronous clock domain} with zero gated clocks and zero inferred latches. It was structured across eight modular VHDL entities (839 total lines of RTL) and verified through three self-checking Vivado \texttt{xsim} testbenches covering top-level FSM/hysteresis/PWM/LED/buzzer behavior, DHT11 frame decoding and fault rejection, and HD44780 LCD initialization and refresh formatting. Post-implementation results on \texttt{xc7a35tcpg236-1} confirm compact hardware utilization (\textbf{326 Slice LUTs [1.57\%]}, \textbf{273 flip-flops [0.66\%]}, \textbf{44 I/Os [41.51\%]}), comfortable timing closure (\textbf{WNS $= +2.716\,\text{ns}$} in Vivado~2026.2; \textbf{$+3.100\,\text{ns}$} with \textbf{0 DRC violations} in Vivado~2018.3), and \textbf{0.089\,W} total on-chip power. All three optional extension tasks specified in the laboratory manual are fully implemented and verified.
+
+\subsection{Alignment with EE 2003 Course Objectives}
+Table~\ref{tab:course_map} summarizes how foundational digital design primitives taught in EE~2003 map directly onto the implemented VHDL modules.
+
+\begin{table}[H]
+\centering
+\caption{Mapping of EE 2003 course concepts to implemented hardware modules.}
+\label{tab:course_map}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Course Concept} & \textbf{Concrete Implementation in Project} \\
+\midrule
+Flip-Flops (Synchronizers) & 2-stage FF synchronizers in \texttt{input\_sync} (switches/reset) and \texttt{dht11\_fsm} (1-Wire input) to eliminate metastability. \\
+Counters \& Dividers & 100\,MHz prescalers for 1\,kHz fan PWM (\texttt{fan\_pwm\_ctrl}), 1\,Hz and 4\,Hz blink/beep (\texttt{led\_buzzer\_ctrl}), 2\,ms LCD steps (\texttt{lcd\_controller}), microsecond DHT11 timers (\texttt{dht11\_fsm}), and $\sim$190\,Hz 7-segment scan (\texttt{top\_thermal\_system}). \\
+Registers \& Shift Regs & 40-bit SIPO shift register and checksum-gated holding registers (\texttt{temp\_reg}, \texttt{hum\_reg}, \texttt{valid\_reg}) in \texttt{dht11\_fsm}; 3-bit state register in \texttt{thermal\_ctrl\_fsm}. \\
+Multiplexers (MUX) & \texttt{temp\_mux} switches between live DHT11 temperature and 6-bit manual test switches (\texttt{SW14..SW9}); \texttt{lcd\_controller} and 7-segment scanner multiplex Temperature vs.\ Humidity (\texttt{sw\_mode}). \\
+Demultiplexers (DEMUX) & Single 3-bit \texttt{fsm\_state} bus distributes thermal state simultaneously to fan PWM, LED/buzzer, LCD, onboard LEDs, and 7-segment decoders. \\
+Moore FSM & 5-state synchronous Moore FSM (\texttt{thermal\_ctrl\_fsm}) plus subordinate DHT11 protocol FSM and 68-step LCD controller sequencer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 2: SYSTEM REQUIREMENTS & OPERATING MODES
+% ============================================================================
+\section{System Requirements and Operating Modes}
+Per the EE~2003 laboratory manual (Project Suggestion~5, p.~xiv--xv) and the Group~3 proposal, the system must monitor ambient temperature continuously, classify it into discrete thermal zones, drive proportional fan cooling and multimodal alerts, display live status on an LCD, and prevent rapid relay/actuator chattering near threshold boundaries.
+
+\begin{itemize}
+  \item \textbf{Control Inputs:} System enable (\texttt{sw\_en}, active-HIGH), manual synchronous reset (\texttt{btn\_rst}, \texttt{BTNC}), display mode selector (\texttt{sw\_mode}: \texttt{0} = Temperature in $^\circ\text{C}$, \texttt{1} = Relative Humidity in \%), temperature source override (\texttt{sw\_test\_en}, \texttt{SW15}: \texttt{0} = live DHT11, \texttt{1} = manual test input), and a 6-bit unsigned manual test bus (\texttt{sw\_test\_t[5:0]}, \texttt{SW14..SW9}, range $0$--$63^\circ\text{C}$) enabling deterministic lab testing without requiring a heat gun.
+  \item \textbf{Thermal Thresholds \& Hysteresis:} Upward transitions trigger at $T > 30^\circ\text{C}$ (\texttt{WARM}), $T \ge 35^\circ\text{C}$ (\texttt{HOT}), and $T \ge 45^\circ\text{C}$ (\texttt{CRITICAL}). To prevent oscillation caused by sensor quantization ($\pm 1^\circ\text{C}$) or measurement noise, \textbf{$1^\circ\text{C}$ downward hysteresis} is enforced: returning from \texttt{WARM} to \texttt{SAFE} requires $T \le 29^\circ\text{C}$, and returning from \texttt{HOT} to \texttt{WARM} requires $T \le 34^\circ\text{C}$.
+  \item \textbf{Latched Emergency Shutdown (\texttt{CRITICAL}):} Once $T \ge 45^\circ\text{C}$, the FSM latches into \texttt{ST\_CRITICAL}, shutting down the cooling fan to prevent thermal damage or stalling hazards, turning off status LEDs, pulsing the buzzer at 1\,Hz (0.5\,s ON / 0.5\,s OFF), and showing \texttt{SHUTDOWN!} on the LCD. Even if temperature subsequently drops below $45^\circ\text{C}$, the system remains locked until an operator presses \texttt{BTNC} or switches \texttt{sw\_en} to \texttt{0}.
+  \item \textbf{Lab Manual Extension Tasks (All Implemented):}
+    (1)~Two-line LCD showing live measurement on Line~1 and explicit motor status (\texttt{OFF}, \texttt{SLOW}, \texttt{FAST}, \texttt{SHUTDOWN!}) on Line~2;
+    (2)~Diversified buzzer warning adding a low-frequency 1\,Hz beep above $45^\circ\text{C}$ alongside the continuous tone in \texttt{HOT};
+    (3)~Dual-speed LED flashing (1\,Hz yellow in \texttt{WARM}, 4\,Hz red in \texttt{HOT}).
+\end{itemize}
+
+% ============================================================================
+% SECTION 3: SENSOR CHARACTERISTICS & COMMUNICATION PROTOCOLS
+% ============================================================================
+\section{Sensor Characteristics and Communication Protocols}
+
+\subsection{DHT11 Sensor and Custom 1-Wire Open-Drain Protocol}
+The \textbf{DHT11} is a low-cost digital temperature and relative humidity sensor combining a resistive humidity element, an NTC thermistor, and an internal 8-bit MCU that transmits calibrated frames over a single bidirectional open-drain line (\texttt{dht\_data}). Its operating range is $0$--$50^\circ\text{C}$ ($\pm 2^\circ\text{C}$ accuracy, $1^\circ\text{C}$ resolution) and $20$--$90\%$ RH ($\pm 5\%$ accuracy, $1\%$ resolution), with a minimum sampling interval of 1--2\,s and supply range of $3.3$--$5.5\,\text{V}$. To protect the Artix-7 3.3\,V LVCMOS33 I/O bank without level shifters, the bare 4-pin DHT11 is powered directly from \textbf{3.3\,V} (Basys~3 PMOD \texttt{JA} Pin~6/12) with an external $4.7$--$10\,\text{k}\Omega$ pull-up resistor supplemented by the FPGA's internal \texttt{PULLUP true} constraint on pin \texttt{J1} (\texttt{JA1}).
+
+In \texttt{dht11\_fsm.vhd}, open-drain signaling is implemented strictly as:
+\begin{equation*}
+  \texttt{dht\_data} \;\le\; \begin{cases}
+    \text{\texttt{'0'}} & \text{if } \text{state} = \texttt{S\_START} \\
+    \text{\texttt{'Z'}} & \text{otherwise (released to pull-up resistor)}
+  \end{cases}
+\end{equation*}
+A generic parameter \texttt{CLK\_HZ} (default \texttt{100\_000\_000}) derives microsecond resolution $\text{US} = \text{CLK\_HZ}/10^6$ so unit simulations can run at 1\,MHz without changing protocol timing. Key timing constants are \texttt{T\_WAIT} $= 2\,\text{s}$ (inter-sample idle), \texttt{T\_START} $= 20\,\text{ms}$ (exceeding the datasheet 18\,ms minimum), \texttt{T\_LIMIT} $= 10\,\text{ms}$ (watchdog timeout), and \texttt{T\_ONE} $= 50\,\mu\text{s}$ (bit decision threshold).
+
+Incoming data passes through a \textbf{2-FF synchronizer} followed by a \textbf{1\,$\mu$s digital glitch filter} (\texttt{fcnt} must hold the new level for \texttt{US} consecutive clock cycles before updating \texttt{din}). Edge detectors generate single-cycle \texttt{rise} and \texttt{fall} pulses. During \texttt{S\_READ}, \texttt{edges} counts falling transitions from 0 to 41:
+\begin{itemize}
+  \item \textbf{Handshake (\texttt{edges} 0 and 1):} Skips the release-to-sensor-LOW transition and the DHT11's $80\,\mu\text{s}$ LOW + $80\,\mu\text{s}$ HIGH acknowledgement pulse.
+  \item \textbf{Data bits (\texttt{edges} 2 to 41, MSB first):} While \texttt{din = '1'}, \texttt{high\_cnt} measures the high-pulse duration. On each falling edge, if $\texttt{high\_cnt} > 50\,\mu\text{s}$ (\texttt{T\_ONE}), a logic \texttt{'1'} ($\approx 70\,\mu\text{s}$ nominal) is shifted into \texttt{shift\_reg(39 downto 0)}; otherwise a logic \texttt{'0'} ($\approx 26$--$28\,\mu\text{s}$ nominal) is shifted in.
+\end{itemize}
+
+The 40-bit received frame contains five bytes: $[\text{Hum}_{\text{int}},\, \text{Hum}_{\text{dec}},\, \text{Temp}_{\text{int}},\, \text{Temp}_{\text{dec}},\, \text{Checksum}]$. In \texttt{S\_CHECK}, the controller computes the 8-bit modulo-256 sum:
+\begin{equation}
+  S \;=\; \bigl(\text{Byte}_4 + \text{Byte}_3 + \text{Byte}_2 + \text{Byte}_1\bigr) \bmod 256
+  \;\stackrel{?}{=}\; \text{Byte}_0 \quad (\text{Checksum})
+\end{equation}
+Only on an exact match are \texttt{hum\_reg} ($\text{Byte}_4 = \text{bits } 39..32$) and \texttt{temp\_reg} ($\text{Byte}_2 = \text{bits } 23..16$) updated and \texttt{valid\_reg} asserted to \texttt{'1'}. On mismatch or 10\,ms watchdog timeout, \texttt{valid\_reg} drops to \texttt{'0'} while \textbf{holding registers preserve the last verified readings}, preventing wild actuator spikes. Figure~\ref{fig:dht11_timing} illustrates the complete 1-Wire handshake, bit-width decoding, and 40-bit frame layout.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+  lbl/.style={font=\scriptsize\bfseries,color=Navy}]
+  % Baseline y coordinates: high=1.1, low=0.2
+  % Regions across x: 0..1.2 (WAIT), 1.2..3.6 (START 20ms), 3.6..4.4 (30us pullup),
+  % 4.4..5.6 (80us low), 5.6..6.8 (80us high), 6.8..7.8 (50us low), 7.8..8.6 (27us high=0),
+  % 8.6..9.6 (50us low), 9.6..11.2 (70us high=1), 11.2..12.2 (50us low end), 12.2..13.2 (release)
+  \draw[thin,gray!35] (0,0.2) -- (13.3,0.2);
+  \draw[thin,gray!35] (0,1.1) -- (13.3,1.1);
+
+  % Owner bands
+  \fill[BlueAcc!10] (0,1.72) rectangle (3.6,2.08);
+  \fill[WarnBorder!15] (3.6,1.72) rectangle (4.4,2.08);
+  \fill[OkGreen!12] (4.4,1.72) rectangle (12.2,2.08);
+  \fill[WarnBorder!15] (12.2,1.72) rectangle (13.3,2.08);
+  \node[lbl] at (1.8,1.90) {FPGA Drives};
+  \node[font=\tiny\bfseries,color=WarnBorder] at (4.0,1.90) {PU};
+  \node[lbl,color=OkGreen] at (8.3,1.90) {DHT11 Drives (40 Data Bits, MSB First)};
+  \node[font=\tiny\bfseries,color=WarnBorder] at (12.75,1.90) {PU};
+
+  % Waveform
+  \draw[very thick,Navy]
+    (0,1.1) -- (1.2,1.1) -- (1.2,0.2) -- (3.6,0.2) -- (3.6,1.1) -- (4.4,1.1)
+    -- (4.4,0.2) -- (5.6,0.2) -- (5.6,1.1) -- (6.8,1.1)
+    -- (6.8,0.2) -- (7.8,0.2) -- (7.8,1.1) -- (8.6,1.1)
+    -- (8.6,0.2) -- (9.6,0.2) -- (9.6,1.1) -- (11.2,1.1)
+    -- (11.2,0.2) -- (12.2,0.2) -- (12.2,1.1) -- (13.3,1.1);
+
+  % Threshold dashed marker inside bit '1' (label cleanly below waveform)
+  \draw[dashed,HotRed,thick] (10.72,0.02) -- (10.72,1.15);
+  \node[font=\tiny\bfseries,color=HotRed,fill=white,inner sep=1pt] at (10.42,-0.16) {$T_{\text{ONE}}=50\,\mu\text{s}$};
+
+  % Falling edge markers
+  \foreach \x/\t in {4.4/e0, 6.8/e1, 8.6/e2, 11.2/e3, 12.2/e41}{
+    \fill[HotRed] (\x,0.65) circle (1.4pt);
+    \node[font=\tiny,color=HotRed] at (\x,-0.48) {\t};
+  }
+
+  % Duration arrows
+  \draw[<->,Slate] (1.2,-0.12) -- (3.6,-0.12) node[midway,below,font=\tiny]{$T_{\text{START}}=20\,\text{ms}$};
+  \draw[<->,Slate] (3.6,1.27) -- (4.4,1.27) node[midway,above,font=\tiny]{$30\,\mu\text{s}$};
+  \draw[<->,Slate] (4.4,-0.12) -- (5.6,-0.12) node[midway,below,font=\tiny]{$80\,\mu\text{s}$};
+  \draw[<->,Slate] (5.6,-0.12) -- (6.8,-0.12) node[midway,below,font=\tiny]{$80\,\mu\text{s}$};
+  \draw[<->,Slate] (6.8,-0.12) -- (7.8,-0.12) node[midway,below,font=\tiny]{$50\,\mu\text{s}$};
+  \draw[<->,BlueAcc] (7.8,1.27) -- (8.6,1.27) node[midway,above,font=\tiny\bfseries]{Bit `0' ($27\,\mu\text{s}$)};
+  \draw[<->,Slate] (8.6,-0.12) -- (9.6,-0.12) node[midway,below,font=\tiny]{$50\,\mu\text{s}$};
+  \draw[<->,OkGreen] (9.6,1.27) -- (11.2,1.27) node[midway,above,font=\tiny\bfseries]{Bit `1' ($70\,\mu\text{s}$)};
+  \draw[<->,Slate] (11.2,-0.12) -- (12.2,-0.12) node[midway,below,font=\tiny]{$50\,\mu\text{s}$};
+
+  % Vertical dividers
+  \draw[dotted,Slate] (1.2,0.0) -- (1.2,1.72);
+  \draw[dotted,Slate] (3.6,0.0) -- (3.6,1.72);
+  \draw[dotted,Slate] (6.8,0.0) -- (6.8,1.72);
+  \draw[dotted,Slate] (12.2,0.0) -- (12.2,1.72);
+
+  % 5-Byte Frame Bar below
+  \node[lbl,anchor=east] at (1.5,-1.18) {40-bit Frame:};
+  \draw[fill=BlueAcc!14,draw=Navy] (1.6,-1.40) rectangle (3.9,-0.96) node[midway,font=\tiny\bfseries]{Hum Int [39:32]};
+  \draw[fill=LightBg,draw=Navy] (3.9,-1.40) rectangle (6.1,-0.96) node[midway,font=\tiny]{Hum Dec [31:24]};
+  \draw[fill=OkGreen!14,draw=Navy] (6.1,-1.40) rectangle (8.4,-0.96) node[midway,font=\tiny\bfseries]{Temp Int [23:16]};
+  \draw[fill=LightBg,draw=Navy] (8.4,-1.40) rectangle (10.6,-0.96) node[midway,font=\tiny]{Temp Dec [15:8]};
+  \draw[fill=WarnBg,draw=WarnBorder] (10.6,-1.40) rectangle (12.9,-0.96) node[midway,font=\tiny\bfseries]{Checksum [7:0]};
+\end{tikzpicture}%
+}
+\caption{DHT11 custom 1-Wire open-drain timing diagram (not to horizontal scale) and 40-bit frame format implemented in \texttt{dht11\_fsm.vhd}. Red dots denote falling edges captured by the edge counter (\texttt{e0}--\texttt{e1}: handshake, \texttt{e2}--\texttt{e41}: 40 data bits).}
+\label{fig:dht11_timing}
+\end{figure}
+
+\subsection{HD44780 16$\times$2 Parallel LCD Protocol}
+Because the laboratory LCD module lacks an I$^2$C expander backpack, \texttt{lcd\_controller.vhd} drives it natively in \textbf{8-bit parallel, write-only mode} using PMOD \texttt{JB} (\texttt{D0..D7}) and PMOD \texttt{JC1..JC2} (\texttt{RS}, \texttt{E}). Tying the LCD \texttt{RW} pin permanently to \texttt{GND} eliminates 5\,V bus contention back into the 3.3\,V FPGA. Each controller step spans $2\,\text{ms}$ ($\texttt{STEP\_MAX} = 199{,}999$ clock cycles at 100\,MHz). During active command/data steps, the enable strobe \texttt{lcd\_e} asserts HIGH for $50\,\mu\text{s}$ ($\texttt{lcd\_cnt} \in [2{,}000, 6{,}999]$), guaranteeing $20\,\mu\text{s}$ address/data setup and $>1.9\,\text{ms}$ hold/execution time --- well beyond HD44780 minimums.
+
+\begin{itemize}
+  \item \textbf{Power-On \& Initialization (\texttt{lcd\_idx} 0--33, 68\,ms total):} Steps 0--24 wait $50\,\text{ms}$ after power-up or \texttt{BTNC} reset; step~25 sends \texttt{0x38} (Function Set~\#1); steps 26--27 pause $4\,\text{ms}$; steps 28--32 send \texttt{0x38}, \texttt{0x38} (8-bit, 2-line, $5\times 8$ font), \texttt{0x0C} (Display ON, cursor OFF), \texttt{0x06} (Entry Mode, auto-increment right), and \texttt{0x01} (Clear Display); step~33 waits $2\,\text{ms}$ for clear completion.
+  \item \textbf{Continuous Refresh Loop (\texttt{lcd\_idx} 34--67, 68\,ms/frame, $\approx 14.7\,\text{Hz}$):} Step~34 sets DDRAM address \texttt{0x80} (Line~1); steps 35--50 write 16 ASCII characters (\texttt{"TEMP: XX C      "} or \texttt{"HUM:  XX \%      "}); step~51 sets DDRAM address \texttt{0xC0} (Line~2); steps 52--67 write the 16-character motor/state string.
+  \item \textbf{Binary-to-BCD \& ASCII Conversion:} An unrolled 8-iteration \textbf{Double Dabble} (shift-and-add-3) function converts the clamped 8-bit measurement ($0$--$99$) into two packed BCD nibbles. Adding \texttt{0x30} produces ASCII digits; when \texttt{val\_valid = '0'}, both digits display \texttt{"--"} to indicate stale/missing sensor data.
+\end{itemize}
+
+\subsection{L293D Dual H-Bridge and 1\,kHz PWM Motor Drive}
+The 5\,V DC cooling fan is driven through one half of an \textbf{L293D} dual H-bridge IC on the lab board. Because the L293D exhibits an internal bipolar switching ceiling around $5\,\text{kHz}$, \texttt{fan\_pwm\_ctrl.vhd} uses a free-running counter from $0$ to $\texttt{PWM\_MAX} = 99{,}999$ at 100\,MHz, generating an exact \textbf{1\,kHz PWM} signal (\texttt{motor\_in1} on \texttt{JC3}). Direction pin \texttt{motor\_in2} (\texttt{JC4}) is tied to logic \texttt{'0'} for unidirectional rotation. To overcome static friction and ensure consistent spin-up of the lab DC motor, the \texttt{WARM} duty cycle is tuned to \textbf{65\%} ($\texttt{DUTY\_WARM} = 65{,}000$), while \texttt{HOT} applies \textbf{100\%} continuous drive and \texttt{IDLE}/\texttt{SAFE}/\texttt{CRITICAL} output \textbf{0\%}.
+
+% ============================================================================
+% SECTION 4: SYSTEM ARCHITECTURE & MODULAR VHDL IMPLEMENTATION
+% ============================================================================
+\section{System Architecture and Modular VHDL Implementation}
+The top-level structural entity \texttt{top\_thermal\_system} integrates seven dedicated submodules plus an onboard 7-segment display multiplexer and LED status driver inside a single 100\,MHz clock domain. Figure~\ref{fig:block_diag} illustrates the complete RTL hierarchy and signal flow.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+  mod/.style={draw=Navy,thick,rounded corners=2.5pt,fill=LightBg,minimum width=2.35cm,minimum height=1.25cm,align=center},
+  io/.style={draw=BlueAcc,rounded corners=2pt,fill=white,minimum width=1.6cm,minimum height=0.52cm,align=center,font=\tiny\bfseries},
+  clkstyle/.style={draw=WarnBorder,rounded corners=2pt,fill=WarnBg,minimum width=1.55cm,minimum height=0.5cm,align=center,font=\tiny\bfseries},
+  wire/.style={->,thick,Navy},
+  busw/.style={->,very thick,BlueAcc}]
+
+  % Top padding coordinate for clean enclosure header
+  \coordinate (toppad) at (0, 3.25);
+
+  % Inputs (Column 0: x=-6.6)
+  \node[io] (sw_in) at (-6.6, 1.95) {SW2, SW4, BTNC\\SW15, SW14..9};
+  \node[io,draw=OkGreen] (dht_pin) at (-6.6, -0.35) {DHT11 DATA\\(JA1, INOUT)};
+  \node[clkstyle] (clk_in) at (-6.6, -2.10) {100\,MHz Osc.\\(W5)};
+
+  % Stage 1: Sync & DHT11 (Column 1: x=-3.1)
+  \node[mod] (u_sync) at (-3.1, 1.95) {\textbf{input\_sync}\\\tiny 2-FF Metastability\\\tiny Synchronizer};
+  \node[mod] (u_dht)  at (-3.1, -0.35) {\textbf{dht11\_fsm}\\\tiny 1-Wire Open-Drain\\\tiny 40-bit + Checksum};
+
+  % Stage 2: MUX (Column 2: x=0.9)
+  \node[mod,minimum width=2.0cm,minimum height=1.15cm] (u_mux) at (0.9, 1.05) {\textbf{temp\_mux}\\\tiny 2:1 Temp\\\tiny Source MUX};
+
+  % Stage 3: FSM (Column 3: x=4.9)
+  \node[mod,fill=Navy!10,minimum width=2.55cm,minimum height=1.55cm] (u_fsm) at (4.9, 1.05) {\textbf{thermal\_ctrl\_fsm}\\\tiny 5-State Moore FSM\\\tiny 1$^\circ$C Hysteresis\\\tiny Latched CRITICAL};
+
+  % Stage 4: Outputs (Column 4: x=9.3)
+  \node[mod,minimum width=2.55cm,minimum height=1.0cm] (u_fan) at (9.3, 2.45) {\textbf{fan\_pwm\_ctrl}\\\tiny 1\,kHz PWM (0/65/100\%)};
+  \node[mod,minimum width=2.55cm,minimum height=1.0cm] (u_led) at (9.3, 1.05) {\textbf{led\_buzzer\_ctrl}\\\tiny 1/4\,Hz LED + Act-0 Buz.};
+  \node[mod,minimum width=2.55cm,minimum height=1.05cm] (u_lcd) at (9.3, -0.55) {\textbf{lcd\_controller}\\\tiny HD44780 8-bit + BCD};
+  \node[mod,minimum width=2.55cm,minimum height=0.9cm] (u_seg) at (9.3, -2.05) {\textbf{7-Seg \& Onboard LED}\\\tiny $\sim$190\,Hz Scan (XX-S / XXrH)};
+
+  % External Actuator Nodes (Column 5: x=12.6)
+  \node[io] (fan_io) at (12.6, 2.45) {L293D + Fan\\JC3, JC4};
+  \node[io] (led_io) at (12.6, 1.05) {RGB LEDs, Buz.\\JA2--JA4, JA7};
+  \node[io] (lcd_io) at (12.6, -0.55) {16$\times$2 LCD\\JB, JC1--JC2};
+  \node[io] (seg_io) at (12.6, -2.05) {LD0..LD3\\7-Seg AN/CA};
+
+  % Input wires
+  \draw[busw] (sw_in) -- node[above,font=\tiny]{10b} (u_sync);
+  \draw[<->,very thick,OkGreen] (dht_pin) -- node[above,font=\tiny]{1-Wire} (u_dht);
+
+  % Global clock distribution line (dashed amber)
+  \draw[->,dashed,WarnBorder,thick] (clk_in.east) -- ([yshift=-0.05cm]u_seg.west);
+  \draw[->,dashed,WarnBorder,thick] (-3.1,-2.10) -- (u_dht.south);
+  \draw[->,dashed,WarnBorder,thick] (4.9,-2.10) -- (u_fsm.south);
+  \draw[->,dashed,WarnBorder,thick] (-4.75,-2.10) -- (-4.75,1.60) -- ([yshift=-0.35cm]u_sync.west);
+  \draw[->,dashed,WarnBorder,thick] (7.55,-2.10) -- (7.55,2.75) -- ([yshift=0.30cm]u_fan.west);
+  \draw[->,dashed,WarnBorder,thick] (7.55,1.35) -- ([yshift=0.30cm]u_led.west);
+  \draw[->,dashed,WarnBorder,thick] (7.55,-0.18) -- ([yshift=0.37cm]u_lcd.west);
+
+  % Sync -> FSM (routed cleanly above temp_mux)
+  \draw[busw] ([yshift=0.35cm]u_sync.east) -- (-1.65,2.30) -- (-1.65,2.48) -- (3.20,2.48) |- ([yshift=0.55cm]u_fsm.west);
+  \node[font=\tiny,color=BlueAcc,fill=white,inner sep=1pt] at (1.0,2.63) {sync\_en, sync\_rst};
+
+  % Sync -> MUX
+  \draw[busw] ([yshift=-0.28cm]u_sync.east) -- (-1.0,1.67) |- ([yshift=0.28cm]u_mux.west);
+  \node[font=\tiny,color=BlueAcc,fill=white,inner sep=1pt] at (-1.0,1.82) {test\_en, t[5:0]};
+
+  % Sync -> LCD / 7-seg (routed cleanly below dht11_fsm)
+  \draw[wire,Slate] ([yshift=-0.45cm]u_sync.east) -- (-1.60,1.50) -- (-1.60,-1.22) -- (6.60,-1.22) |- ([yshift=-0.33cm]u_lcd.west);
+  \draw[wire,Slate] (6.60,-1.22) |- ([yshift=0.22cm]u_seg.west);
+  \node[font=\tiny,color=Slate,fill=white,inner sep=1pt] at (1.90,-1.22) {sync\_mode, sync\_rst};
+
+  % DHT11 -> MUX / LCD / 7-seg
+  \draw[busw,OkGreen] ([yshift=0.30cm]u_dht.east) -- (-1.0,-0.05) |- ([yshift=-0.28cm]u_mux.west);
+  \node[font=\tiny,color=OkGreen,fill=white,inner sep=1pt] at (-1.0,0.25) {live\_temp[7:0]};
+  \draw[busw,OkGreen] ([yshift=-0.15cm]u_dht.east) -- (6.35,-0.50) -- ([yshift=0.05cm]u_lcd.west);
+  \draw[busw,OkGreen] (6.35,-0.50) |- ([yshift=-0.22cm]u_seg.west);
+  \node[font=\tiny,color=OkGreen,fill=white,inner sep=1pt] at (2.20,-0.50) {live\_hum[7:0], dht\_valid};
+
+  % MUX -> FSM / LCD
+  \draw[busw] (u_mux.east) -- (u_fsm.west);
+  \node[font=\tiny,color=BlueAcc,fill=white,inner sep=1pt] at (2.75,1.24) {active\_temp[7:0]};
+  \draw[busw,BlueAcc!80] (2.75,1.05) -- (2.75,-0.28) -- ([yshift=0.27cm]u_lcd.west);
+
+  % FSM -> DEMUX bus -> Actuators
+  \draw[busw,very thick,HotRed] (u_fsm.east) -- (7.05,1.05);
+  \draw[busw,very thick,HotRed] (7.05,1.05) |- (u_fan.west);
+  \draw[busw,very thick,HotRed] (7.05,1.05) -- (u_led.west);
+  \draw[busw,very thick,HotRed] (7.05,1.05) |- ([yshift=-0.12cm]u_lcd.west);
+  \draw[busw,very thick,HotRed] (7.05,1.05) |- (u_seg.west);
+  \node[font=\tiny\bfseries,color=HotRed,fill=white,inner sep=1pt] at (7.05,1.85) {fsm\_state[2:0]};
+
+  % Actuators -> Pins
+  \draw[busw] (u_fan) -- (fan_io);
+  \draw[busw] (u_led) -- (led_io);
+  \draw[busw] (u_lcd) -- (lcd_io);
+  \draw[busw] (u_seg) -- (seg_io);
+
+  % Top-level dashed enclosure
+  \begin{pgfonlayer}{background}
+    \node[draw=Slate,dashed,rounded corners=5pt,fill=white,inner sep=11pt,fit=(toppad)(u_sync)(u_dht)(u_mux)(u_fsm)(u_fan)(u_led)(u_lcd)(u_seg)] (topbox) {};
+  \end{pgfonlayer}
+  \node[anchor=north west,font=\scriptsize\bfseries,color=Slate] at ([xshift=4pt,yshift=-2pt]topbox.north west) {\texttt{top\_thermal\_system} (Basys 3 XC7A35T-1CPG236C, Single 100\,MHz Clock Domain)};
+\end{tikzpicture}%
+}
+\caption{Complete RTL block diagram of \texttt{top\_thermal\_system} showing all seven submodules, the onboard diagnostic display logic, clock distribution (dashed amber), and external I/O interfaces.}
+\label{fig:block_diag}
+\end{figure}
+
+Table~\ref{tab:modules} lists all eight VHDL design files stored under \texttt{src/}. Total RTL size is 839 lines, cleanly separated by functional responsibility to simplify unit testing and maintenance.
+
+\begin{table}[H]
+\centering
+\caption{VHDL module inventory of the finalized thermal control project (\texttt{src/}).}
+\label{tab:modules}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{File / Entity} & \textbf{Lines} & \textbf{Hardware Function} \\
+\midrule
+\texttt{top\_thermal\_system.vhd} & 209 & Structural top-level interconnect, \texttt{lcd\_val\_ok} override logic, onboard LEDs, and $\sim$190\,Hz 7-segment display scanner (\texttt{XX-S} / \texttt{XXrH}). \\
+\texttt{lcd\_controller.vhd}      & 182 & 68-step HD44780 8-bit parallel sequencer (2\,ms step, 50\,$\mu$s \texttt{E} strobe) with Double Dabble binary-to-BCD and ASCII formatting. \\
+\texttt{dht11\_fsm.vhd}           & 147 & 1-Wire open-drain master FSM, 2-FF sync, 1\,$\mu$s glitch filter, 40-bit SIPO, modulo-256 checksum, holding registers, 10\,ms watchdog. \\
+\texttt{thermal\_ctrl\_fsm.vhd}    & 105 & 5-state Moore FSM implementing thresholds, $1^\circ\text{C}$ hysteresis, latched \texttt{CRITICAL} shutdown, and safe \texttt{others} fallback. \\
+\texttt{led\_buzzer\_ctrl.vhd}     &  71 & 1\,Hz and 4\,Hz clock dividers, status LED patterns, and Active-LOW buzzer driver (\texttt{'0'} = sound, \texttt{'1'} = silent). \\
+\texttt{fan\_pwm\_ctrl.vhd}        &  57 & 1\,kHz PWM generator (\texttt{0\%} / \texttt{65\%} / \texttt{100\%}) driving L293D \texttt{IN1A}; \texttt{IN2A} fixed at \texttt{'0'}. \\
+\texttt{input\_sync.vhd}          &  52 & 2-stage flip-flop synchronizer for all 10 external slide-switch and push-button inputs. \\
+\texttt{temp\_mux.vhd}            &  16 & 2-to-1 combinational MUX routing live DHT11 temperature or zero-extended 6-bit manual test input to the FSM. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Key VHDL Code Excerpts}
+The four concise excerpts below highlight the core control, sensing, actuation, and formatting logic verified on hardware.
+
+\textbf{Listing 1: Hysteresis transitions and latched shutdown (\texttt{src/thermal\_ctrl\_fsm.vhd}).}
+\begin{lstlisting}[style=vhdlstyle]
+when ST_WARM =>
+    if    t_val >= 45 then next_state <= ST_CRITICAL;
+    elsif t_val >= 35 then next_state <= ST_HOT;
+    elsif t_val <= 29 then next_state <= ST_SAFE;    -- 1 C downward hysteresis
+    else                   next_state <= ST_WARM;
+    end if;
+
+when ST_HOT =>
+    if    t_val >= 45 then next_state <= ST_CRITICAL;
+    elsif t_val <= 29 then next_state <= ST_SAFE;
+    elsif t_val <= 34 then next_state <= ST_WARM;    -- 1 C downward hysteresis
+    else                   next_state <= ST_HOT;
+    end if;
+
+when ST_CRITICAL =>
+    -- Latched: stays locked even if T drops, until sw_en='0' or btn_rst='1'
+    next_state <= ST_CRITICAL;
+
+when others =>
+    next_state <= ST_IDLE;  -- Safe recovery from unused codes (101, 110, 111)
+\end{lstlisting}
+
+\textbf{Listing 2: DHT11 pulse-width bit decoding and checksum validation (\texttt{src/dht11\_fsm.vhd}).}
+\begin{lstlisting}[style=vhdlstyle]
+when S_READ =>
+    if rise = '1' then high_cnt <= 0;
+    elsif din = '1' and high_cnt < T_LIMIT then high_cnt <= high_cnt + 1;
+    end if;
+    if fall = '1' then
+        edges <= edges + 1;
+        if edges >= 2 then  -- Skip 2 handshake edges; capture 40 data bits
+            if high_cnt > T_ONE then shift_reg <= shift_reg(38 downto 0) & '1';
+            else                     shift_reg <= shift_reg(38 downto 0) & '0';
+            end if;
+        end if;
+        if edges = 41 then state <= S_CHECK; timer <= 0; end if;
+    end if;
+    if timer >= T_LIMIT then state <= S_WAIT; timer <= 0; valid_reg <= '0'; end if;
+
+when S_CHECK =>
+    sum := unsigned(shift_reg(39 downto 32)) + unsigned(shift_reg(31 downto 24))
+         + unsigned(shift_reg(23 downto 16)) + unsigned(shift_reg(15 downto 8));
+    if sum = unsigned(shift_reg(7 downto 0)) then
+        hum_reg <= shift_reg(39 downto 32); temp_reg <= shift_reg(23 downto 16);
+        valid_reg <= '1';
+    else valid_reg <= '0'; -- Keep previous valid temp_reg/hum_reg intact
+    end if;
+    state <= S_WAIT; timer <= 0;
+\end{lstlisting}
+
+\textbf{Listing 3: 1\,kHz PWM counter and 65\% startup duty (\texttt{src/fan\_pwm\_ctrl.vhd}).}
+\begin{lstlisting}[style=vhdlstyle]
+constant PWM_MAX   : integer := 99_999;  -- 100 MHz / 100,000 = 1 kHz
+constant DUTY_WARM : integer := 65_000;  -- 65% duty overcomes DC motor startup torque
+-- ...
+motor_in2 <= '0';  -- Fixed direction
+if rising_edge(clk) then
+    if pwm_cnt = PWM_MAX then pwm_cnt <= 0; else pwm_cnt <= pwm_cnt + 1; end if;
+    case state_code is
+        when ST_WARM => if pwm_cnt < DUTY_WARM then motor_in1 <= '1'; else motor_in1 <= '0'; end if;
+        when ST_HOT  => motor_in1 <= '1';  -- 100% full speed
+        when others  => motor_in1 <= '0';  -- IDLE, SAFE, CRITICAL: fan OFF
+    end case;
+end if;
+\end{lstlisting}
+
+\textbf{Listing 4: Double Dabble binary-to-BCD conversion (\texttt{src/lcd\_controller.vhd}).}
+\begin{lstlisting}[style=vhdlstyle]
+function bin_to_bcd(bin : STD_LOGIC_VECTOR(7 downto 0)) return STD_LOGIC_VECTOR is
+    variable shift : unsigned(15 downto 0) := (others => '0');
+begin
+    if unsigned(bin) > 99 then shift(7 downto 0) := to_unsigned(99, 8);
+    else                       shift(7 downto 0) := unsigned(bin);
+    end if;
+    for i in 0 to 7 loop
+        if shift(11 downto 8)  >= 5 then shift(11 downto 8)  := shift(11 downto 8)  + 3; end if;
+        if shift(15 downto 12) >= 5 then shift(15 downto 12) := shift(15 downto 12) + 3; end if;
+        shift := shift_left(shift, 1);
+    end loop;
+    return std_logic_vector(shift(15 downto 8)); -- Tens (7:4) and Ones (3:0)
+end function;
+\end{lstlisting}
+
+% ============================================================================
+% SECTION 5: FINITE STATE MACHINE (FSM) DESIGN
+% ============================================================================
+\section{Finite State Machine (FSM) Design}
+The main control logic in \texttt{thermal\_ctrl\_fsm.vhd} implements a synchronous \textbf{two-process Moore FSM} with 3-bit state encoding (\texttt{000}--\texttt{100}), illustrated in Figure~\ref{fig:fsm_diag}. Because every output (\texttt{motor\_in1}, LEDs, \texttt{buzzer}, LCD Line~2) depends strictly on \texttt{current\_state}, actuator lines are inherently glitch-free with respect to transient input changes on \texttt{active\_temp}. Unused encodings (\texttt{101}, \texttt{110}, \texttt{111}) explicitly recover to \texttt{ST\_IDLE}. Full transition rules, Moore output assignments, and subordinate protocol FSMs are detailed in Tables~\ref{tab:fsm_trans}, \ref{tab:moore_out}, and~\ref{tab:sub_fsms}.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+  st/.style={circle,draw=Navy,very thick,minimum size=2.05cm,align=center,font=\scriptsize\bfseries},
+  tr/.style={->,thick,Navy},
+  trh/.style={->,thick,BlueAcc,dashed},
+  tcrit/.style={->,thick,HotRed}]
+
+  % Five states arranged cleanly in horizontal line
+  \node[st,fill=LightBg] (idle) at (0,0) {\texttt{ST\_IDLE}\\000\\Fan: 0\%};
+  \node[st,fill=OkGreen!14,draw=OkGreen] (safe) at (3.3,0) {\texttt{ST\_SAFE}\\001\\Fan: 0\%};
+  \node[st,fill=WarnBg,draw=WarmYel] (warm) at (6.6,0) {\texttt{ST\_WARM}\\010\\Fan: 65\%};
+  \node[st,fill=HotRed!12,draw=HotRed] (hot) at (9.9,0) {\texttt{ST\_HOT}\\011\\Fan: 100\%};
+  \node[st,fill=CritDark!15,draw=CritDark] (crit) at (13.2,0) {\texttt{ST\_CRIT.}\\100\\SHUTDOWN};
+
+  % Global reset arrow into IDLE
+  \node[font=\tiny\bfseries,color=Slate,align=center] (rstn) at (-1.7,1.45) {Reset / Off:\\\texttt{sw\_en=0} or \texttt{btn\_rst=1}};
+  \draw[->,very thick,Slate] (rstn) -- (idle);
+  \node[font=\tiny\color{Slate},align=center] at (6.6,-2.55) {Global synchronous override from \textbf{any state}: $\texttt{sw\_en}=0 \;\lor\; \texttt{btn\_rst}=1 \;\to\; \texttt{ST\_IDLE}$};
+  \draw[->,thick,Slate,dotted] (safe.south) -- (3.3,-2.25) -| (idle.south);
+  \draw[thick,Slate,dotted] (warm.south) -- (6.6,-2.25);
+  \draw[thick,Slate,dotted] (hot.south) -- (9.9,-2.25);
+  \draw[thick,Slate,dotted] (crit.south) -- (13.2,-2.25) -- (3.3,-2.25);
+
+  % Adjacent forward transitions
+  \draw[tr] (idle) -- node[above,font=\tiny]{$T \le 30$} (safe);
+  \draw[tr] (safe) to[bend left=18] node[above,font=\tiny]{$T > 30$} (warm);
+  \draw[tr] (warm) to[bend left=18] node[above,font=\tiny]{$T \ge 35$} (hot);
+  \draw[tcrit] (hot) -- node[above,font=\tiny]{$T \ge 45$} (crit);
+
+  % Hysteresis downward transitions
+  \draw[trh] (warm) to[bend left=22] node[below,font=\tiny,fill=white,inner sep=1pt]{$T \le 29$ (hyst.)} (safe);
+  \draw[trh] (hot) to[bend left=22] node[below,font=\tiny,fill=white,inner sep=1pt]{$T \le 34$ (hyst.)} (warm);
+
+  % Non-adjacent jump transitions (upper arcs)
+  \draw[tr,BlueAcc] (safe) to[bend left=38] node[above,font=\tiny,fill=white,inner sep=1pt]{$T \ge 35$} (hot);
+  \draw[tcrit] (warm) to[bend left=40] node[above,font=\tiny,fill=white,inner sep=1pt]{$T \ge 45$} (crit);
+  \draw[tcrit] (idle) to[bend left=46] node[above,font=\tiny,fill=white,inner sep=1pt]{$T \ge 45$} (crit);
+
+  % Fast cool-down HOT -> SAFE (lower arc)
+  \draw[trh] (hot) to[bend left=40] node[below,font=\tiny,fill=white,inner sep=1pt]{$T \le 29$} (safe);
+
+  % Latched CRITICAL self-loop
+  \draw[tcrit,loop right] (crit) to node[right,font=\tiny,align=left]{\textbf{Latched}\\(ignores $T$)} (crit);
+  % Self loops for IDLE/SAFE/WARM/HOT summarized cleanly
+  \draw[tr,loop above] (safe) to node[above,font=\tiny]{$T\le 30$} (safe);
+\end{tikzpicture}%
+}
+\caption{5-state Moore FSM state transition diagram (\texttt{thermal\_ctrl\_fsm.vhd}). Solid arrows denote upward temperature transitions; dashed blue arrows denote downward hysteresis transitions; dotted gray line indicates synchronous reset/disable from any state to \texttt{ST\_IDLE}.}
+\label{fig:fsm_diag}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{State transition table for \texttt{thermal\_ctrl\_fsm} (evaluated on rising clock edge when \texttt{sw\_en='1'} and \texttt{btn\_rst='0'}).}
+\label{tab:fsm_trans}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l c l l l l@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Current State} & \textbf{Code} & \textbf{$T \le 29^\circ\text{C}$} & \textbf{$T = 30^\circ\text{C}$} & \textbf{$31 \le T \le 34^\circ\text{C}$} & \textbf{$35 \le T \le 44^\circ\text{C}$ / $T \ge 45^\circ\text{C}$} \\
+\midrule
+\texttt{ST\_IDLE}     & \texttt{000} & \texttt{ST\_SAFE} & \texttt{ST\_SAFE} & \texttt{ST\_WARM} & \texttt{ST\_HOT} / \texttt{ST\_CRITICAL} \\
+\texttt{ST\_SAFE}     & \texttt{001} & \texttt{ST\_SAFE} & \texttt{ST\_SAFE} & \texttt{ST\_WARM} & \texttt{ST\_HOT} / \texttt{ST\_CRITICAL} \\
+\texttt{ST\_WARM}     & \texttt{010} & \texttt{ST\_SAFE}$^\dagger$ & \texttt{ST\_WARM} & \texttt{ST\_WARM} & \texttt{ST\_HOT} / \texttt{ST\_CRITICAL} \\
+\texttt{ST\_HOT}      & \texttt{011} & \texttt{ST\_SAFE} & \texttt{ST\_WARM} & \texttt{ST\_WARM}$^\dagger$ & \texttt{ST\_HOT} / \texttt{ST\_CRITICAL} \\
+\texttt{ST\_CRITICAL} & \texttt{100} & \texttt{ST\_CRITICAL} (latched) & \texttt{ST\_CRITICAL} & \texttt{ST\_CRITICAL} & \texttt{ST\_CRITICAL} / \texttt{ST\_CRITICAL} \\
+\texttt{others}       & \texttt{101..111} & \multicolumn{4}{l}{\texttt{ST\_IDLE} (safe recovery fallback on all input conditions)} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\dagger$Indicates $1^\circ\text{C}$ downward hysteresis boundary. For any state, \texttt{sw\_en='0'} or \texttt{btn\_rst='1'} transitions synchronously to \texttt{ST\_IDLE}.}
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Moore output assignment table across all five thermal states.}
+\label{tab:moore_out}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l c c c c c l l@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{State} & \textbf{Code} & \textbf{Fan PWM} & \textbf{Green} & \textbf{Yellow} & \textbf{Red} & \textbf{Buzzer (Active-LOW)} & \textbf{LCD Line 2 Text} \\
+\midrule
+\texttt{ST\_IDLE}     & \texttt{000} & 0\%   & OFF & OFF   & OFF   & \texttt{'1'} (Silent)            & \texttt{FAN: OFF (IDLE)} \\
+\texttt{ST\_SAFE}     & \texttt{001} & 0\%   & ON  & OFF   & OFF   & \texttt{'1'} (Silent)            & \texttt{FAN: OFF} \\
+\texttt{ST\_WARM}     & \texttt{010} & 65\%  & OFF & 1\,Hz & OFF   & \texttt{'1'} (Silent)            & \texttt{FAN: SLOW} \\
+\texttt{ST\_HOT}      & \texttt{011} & 100\% & OFF & OFF   & 4\,Hz & \texttt{'0'} (Continuous ON)     & \texttt{FAN: FAST} \\
+\texttt{ST\_CRITICAL} & \texttt{100} & 0\%   & OFF & OFF   & OFF   & \texttt{not clk\_1hz} (1\,Hz beep) & \texttt{SHUTDOWN!} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Summary of subordinate protocol FSMs driving the DHT11 sensor and HD44780 LCD.}
+\label{tab:sub_fsms}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Module} & \textbf{State / Step} & \textbf{Operation and Exit Condition} \\
+\midrule
+\texttt{dht11\_fsm} & \texttt{S\_WAIT}  & Releases line (\texttt{'Z'}) for $2\,\text{s}$ inter-sample delay $\to$ \texttt{S\_START}. \\
+\texttt{dht11\_fsm} & \texttt{S\_START} & Drives \texttt{dht\_data='0'} for $20\,\text{ms}$ $\to$ \texttt{S\_READ} (resets \texttt{edges}, \texttt{high\_cnt}). \\
+\texttt{dht11\_fsm} & \texttt{S\_READ}  & Captures 42 falling edges (2 handshake + 40 data bits) $\to$ \texttt{S\_CHECK}; 10\,ms watchdog $\to$ \texttt{S\_WAIT} (\texttt{valid\_reg='0'}). \\
+\texttt{dht11\_fsm} & \texttt{S\_CHECK} & Modulo-256 checksum check; updates \texttt{temp\_reg}/\texttt{hum\_reg} if valid $\to$ \texttt{S\_WAIT}. \\
+\midrule
+\texttt{lcd\_controller} & \texttt{idx 0..24}  & 50\,ms power-on wait (\texttt{E='0'}). \\
+\texttt{lcd\_controller} & \texttt{idx 25..33} & 6-command HD44780 init (\texttt{0x38}, wait, \texttt{0x38}, \texttt{0x38}, \texttt{0x0C}, \texttt{0x06}, \texttt{0x01}, wait). \\
+\texttt{lcd\_controller} & \texttt{idx 34..67} & Endless 68\,ms refresh loop: \texttt{0x80} + 16 chars (Line~1), \texttt{0xC0} + 16 chars (Line~2). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 6: HARDWARE WIRING DIAGRAM & PIN ALLOCATION
+% ============================================================================
+\section{Hardware Wiring Diagram and Pin Allocation}
+All external peripherals are hosted on the Marmara University ``STM32 \& FPGA'' laboratory board and interconnected to the Digilent Basys~3 via PMOD headers \texttt{JA}, \texttt{JB}, and \texttt{JC}. Figure~\ref{fig:wiring} presents the full electrical wiring diagram including the external \textbf{12\,V battery and regulated 5\,V power rail} and the mandatory \textbf{common ground (GND)} reference shared across all voltage domains.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+  box/.style={draw=Navy,very thick,rounded corners=3pt,fill=LightBg,align=left,inner sep=5pt},
+  pbox/.style={draw=OkGreen,thick,rounded corners=3pt,fill=OkGreen!8,align=left,inner sep=5pt},
+  pwrbox/.style={draw=HotRed,thick,rounded corners=3pt,fill=HotRed!7,align=left,inner sep=5pt},
+  lbl/.style={font=\tiny\bfseries}]
+
+  % --- BASYS 3 ON LEFT ---
+  \node[box,minimum width=3.9cm,minimum height=7.1cm] (b3) at (0,-0.15) {};
+  \node[font=\footnotesize\bfseries,color=Navy,anchor=north] at (0,3.35) {Digilent Basys 3 (FPGA)};
+  \node[font=\tiny,color=Slate,anchor=north] at (0,2.98) {Artix-7 XC7A35T (3.3\,V LVCMOS33)};
+
+  % PMOD JA pins
+  \draw[fill=white,draw=BlueAcc] (-1.7,2.52) rectangle (1.7,0.32);
+  \node[lbl,color=BlueAcc,anchor=north west] at (-1.65,2.49) {PMOD JA};
+  \node[font=\tiny,anchor=east] (ja1) at (1.65,2.08) {JA1 (\texttt{J1}) \texttt{dht\_data}};
+  \node[font=\tiny,anchor=east] (ja2) at (1.65,1.77) {JA2 (\texttt{L2}) \texttt{led\_green}};
+  \node[font=\tiny,anchor=east] (ja3) at (1.65,1.46) {JA3 (\texttt{J2}) \texttt{led\_yellow}};
+  \node[font=\tiny,anchor=east] (ja4) at (1.65,1.15) {JA4 (\texttt{G2}) \texttt{led\_red}};
+  \node[font=\tiny,anchor=east] (ja7) at (1.65,0.84) {JA7 (\texttt{H1}) \texttt{buzzer}};
+  \node[font=\tiny,color=HotRed,anchor=west] (ja3v) at (-1.62,0.50) {JA6/12: 3.3\,V};
+
+  % PMOD JB pins
+  \draw[fill=white,draw=BlueAcc] (-1.7,0.16) rectangle (1.7,-1.05);
+  \node[lbl,color=BlueAcc,anchor=north west] at (-1.65,0.13) {PMOD JB (LCD Data)};
+  \node[font=\tiny,anchor=east] (jb) at (1.65,-0.38) {JB1--JB4 (\texttt{A14..B16}): \texttt{D0..D3}};
+  \node[font=\tiny,anchor=east] (jb2) at (1.65,-0.74) {JB7--JB10 (\texttt{A15..C16}): \texttt{D4..D7}};
+
+  % PMOD JC pins
+  \draw[fill=white,draw=BlueAcc] (-1.7,-1.28) rectangle (1.7,-2.95);
+  \node[lbl,color=BlueAcc,anchor=north west] at (-1.65,-1.31) {PMOD JC (LCD \& Fan)};
+  \node[font=\tiny,anchor=east] (jc1) at (1.65,-1.72) {JC1 (\texttt{K17}) \texttt{lcd\_rs}};
+  \node[font=\tiny,anchor=east] (jc2) at (1.65,-2.02) {JC2 (\texttt{M18}) \texttt{lcd\_e}};
+  \node[font=\tiny,anchor=east] (jc3) at (1.65,-2.35) {JC3 (\texttt{N17}) \texttt{motor\_in1}};
+  \node[font=\tiny,anchor=east] (jc4) at (1.65,-2.65) {JC4 (\texttt{P18}) \texttt{motor\_in2}};
+
+  % Basys 3 GND pin
+  \node[lbl,color=black,anchor=south] (b3gnd) at (0,-3.65) {JA Pin 5/11: GND};
+
+  % --- EXTERNAL POWER SUPPLY (TOP RIGHT ABOVE LAB BOARD) ---
+  \node[pwrbox,minimum width=4.6cm,minimum height=1.1cm] (bat) at (8.2,4.35) {%
+    \textbf{\color{HotRed}External Power Supply}\\[-1pt]
+    \tiny 12\,V Battery $\to$ Voltage Regulator $\to$ \textbf{+5\,V Regulated}\\
+    \tiny Supplies L293D motor driver \& LCD \texttt{VDD}/backlight%
+  };
+
+  % Top padding coordinate for lab board enclosure header
+  \coordinate (ltop) at (8.7,3.22);
+
+  % --- LAB BOARD PERIPHERALS (RIGHT) ---
+  \node[pbox,minimum width=5.1cm,minimum height=1.35cm] (dht) at (8.7,2.10) {%
+    \textbf{DHT11 Sensor (4-Pin Bare)}\\[-1pt]
+    \tiny Pin 1 (\texttt{VDD}): \textbf{3.3\,V} (Basys 3 JA6/12)\\
+    \tiny Pin 2 (\texttt{DATA}): \texttt{JA1} + 4.7--10\,k$\Omega$ pull-up to 3.3\,V\\
+    \tiny Pin 3 (\texttt{NC}): unconnected \quad Pin 4 (\texttt{GND}): Common GND%
+  };
+
+  \node[pbox,minimum width=5.1cm,minimum height=1.25cm] (ledbuz) at (8.7,0.55) {%
+    \textbf{Status LEDs \& Active-LOW Buzzer}\\[-1pt]
+    \tiny LEDs (onboard resistors): G$\leftarrow$\texttt{JA2}, Y$\leftarrow$\texttt{JA3}, R$\leftarrow$\texttt{JA4}\\
+    \tiny Buzzer: Signal $\leftarrow$\texttt{JA7} (\texttt{'0'}=ON, \texttt{'1'}=OFF)\\
+    \tiny Cathodes / Buzzer GND $\to$ Common GND%
+  };
+
+  \node[pbox,minimum width=5.1cm,minimum height=1.45cm] (lcd) at (8.7,-1.05) {%
+    \textbf{16$\times$2 Parallel LCD (HD44780)}\\[-1pt]
+    \tiny \texttt{D0..D7} $\leftarrow$ \texttt{JB1..JB4, JB7..JB10} (8-bit write-only)\\
+    \tiny \texttt{RS} $\leftarrow$ \texttt{JC1}, \texttt{E} $\leftarrow$ \texttt{JC2}, \textbf{\texttt{RW} $\to$ GND} (5\,V safe!)\\
+    \tiny \texttt{VDD}=+5\,V, \texttt{V0}=10\,k$\Omega$ pot wiper, \texttt{A}=+5\,V (220\,$\Omega$)%
+  };
+
+  \node[pbox,minimum width=5.1cm,minimum height=1.35cm] (mot) at (8.7,-2.72) {%
+    \textbf{L293D Motor Driver + 5\,V DC Fan}\\[-1pt]
+    \tiny \texttt{IN1A} $\leftarrow$ \texttt{JC3} (1\,kHz PWM: 0\% / 65\% / 100\%)\\
+    \tiny \texttt{IN2A} $\leftarrow$ \texttt{JC4} (fixed \texttt{'0'}, single direction)\\
+    \tiny \texttt{VCC}=+5\,V (from regulator), \texttt{GND}=Common GND%
+  };
+
+  % --- SIGNAL WIRING ---
+  % DHT11 DATA (bidirectional)
+  \draw[<->,very thick,OkGreen] (ja1.east) -- ++(1.1,0) |- ([yshift=2pt]dht.west) node[pos=0.62,above,font=\tiny\bfseries]{DATA};
+  % 3.3V dashed to DHT11 (routed cleanly ABOVE Basys 3 box)
+  \draw[->,dashed,HotRed,thick] (ja3v.west) -- (-2.35,0.50) -- (-2.35,3.72) -- (5.45,3.72) |- ([yshift=12pt]dht.west);
+  \node[lbl,color=HotRed,fill=white,inner sep=1pt] at (1.55,3.72) {3.3\,V (Safe DHT11 Supply)};
+
+  % LEDs & Buzzer
+  \draw[->,thick,OkGreen] (ja2.east) -- ++(0.9,0) |- ([yshift=12pt]ledbuz.west);
+  \draw[->,thick,WarmYel] (ja3.east) -- ++(0.75,0) |- ([yshift=3pt]ledbuz.west);
+  \draw[->,thick,HotRed]  (ja4.east) -- ++(0.6,0) |- ([yshift=-6pt]ledbuz.west);
+  \draw[->,thick,BlueAcc] (ja7.east) -- ++(0.45,0) |- ([yshift=-14pt]ledbuz.west);
+
+  % LCD 8-bit bus
+  \draw[->,ultra thick,BlueAcc] (1.7,-0.55) -- ++(1.5,0) |- ([yshift=12pt]lcd.west) node[pos=0.62,above,font=\tiny\bfseries]{8-bit Data (\texttt{D0..D7})};
+  % LCD control
+  \draw[->,thick,Navy] (jc1.east) -- ++(1.2,0) |- ([yshift=-3pt]lcd.west) node[pos=0.62,above,font=\tiny]{RS};
+  \draw[->,thick,Navy] (jc2.east) -- ++(1.0,0) |- ([yshift=-13pt]lcd.west) node[pos=0.68,below,font=\tiny]{E};
+
+  % Motor PWM & dir
+  \draw[->,very thick,HotRed] (jc3.east) -- ++(0.85,0) |- ([yshift=8pt]mot.west) node[pos=0.68,above,font=\tiny\bfseries]{PWM};
+  \draw[->,thick,Slate] (jc4.east) -- ++(0.65,0) |- ([yshift=-5pt]mot.west) node[pos=0.72,below,font=\tiny]{DIR=0};
+
+  % Regulated +5V Rail (vertical right bus)
+  \draw[very thick,HotRed] ([yshift=0.18cm]bat.east) -- (11.75,4.53) -- (11.75,-2.72);
+  \draw[->,very thick,HotRed] (11.75,-1.05) -- (lcd.east);
+  \draw[->,very thick,HotRed] (11.75,-2.72) -- (mot.east);
+  \node[lbl,color=HotRed,rotate=90,fill=white,inner sep=1pt] at (11.75,0.6) {+5\,V Regulated Rail};
+
+  % Common GND Bus along bottom
+  \draw[ultra thick,black] (b3gnd.south) -- (0,-4.10) -- (12.15,-4.10) -- (12.15,4.12) -- ([yshift=-0.23cm]bat.east);
+  \draw[thick,black] (11.35,2.10) -- (11.35,-4.10);
+  \draw[->,thick,black] (11.35,2.10) -- (dht.east);
+  \draw[->,thick,black] (11.35,0.55) -- (ledbuz.east);
+  \draw[->,thick,black] (11.35,-1.45) -- ([yshift=-0.40cm]lcd.east);
+  \draw[->,thick,black] (11.35,-3.08) -- ([yshift=-0.36cm]mot.east);
+  \node[lbl,fill=white,inner sep=2pt] at (5.8,-4.10) {MANDATORY COMMON GND (Basys 3 + 12\,V/5\,V Regulator + All Lab Board Peripherals)};
+
+  % Enclosure label for Marmara Lab Board
+  \begin{pgfonlayer}{background}
+    \node[draw=OkGreen!70,dashed,rounded corners=5pt,fill=white,inner sep=7pt,fit=(ltop)(dht)(ledbuz)(lcd)(mot)] (lboard) {};
+  \end{pgfonlayer}
+  \node[anchor=north,font=\tiny\bfseries,color=OkGreen!80!black] at ([yshift=-1pt]lboard.north) {Marmara Univ.\ ``STM32 \& FPGA'' Lab Board};
+\end{tikzpicture}%
+}
+\caption{Complete hardware wiring diagram connecting Digilent Basys~3 PMODs (\texttt{JA}, \texttt{JB}, \texttt{JC}), the external 12\,V battery with 5\,V voltage regulator, and all peripherals on the Marmara University STM32 \& FPGA laboratory board.}
+\label{fig:wiring}
+\end{figure}
+
+Table~\ref{tab:pinout} documents all \textbf{44 constrained FPGA I/O ports} from \texttt{constraints/basys3.xdc} (all \texttt{LVCMOS33}, with \texttt{CONFIG\_VOLTAGE 3.3} and \texttt{CFGBVS VCCO}).
+
+\begin{table}[H]
+\centering
+\caption{Complete 44-pin Basys 3 constraint allocation matching \texttt{constraints/basys3.xdc} (LVCMOS33).}
+\label{tab:pinout}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\linewidth}{@{}l c c l X@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Port Name} & \textbf{Dir} & \textbf{FPGA Pin} & \textbf{Location} & \textbf{Function / Connection} \\
+\midrule
+\texttt{clk}            & IN    & \texttt{W5}  & Osc.       & 100\,MHz global system clock (\texttt{create\_clock -period 10.00}) \\
+\texttt{sw\_en}         & IN    & \texttt{W16} & \texttt{SW2}$^\ast$ & System enable (\texttt{0}=\texttt{IDLE}, \texttt{1}=Active) \\
+\texttt{sw\_mode}       & IN    & \texttt{W15} & \texttt{SW4}$^\ast$ & Display mode (\texttt{0}=TEMP $^\circ$C, \texttt{1}=HUM \%) \\
+\texttt{btn\_rst}       & IN    & \texttt{U18} & \texttt{BTNC} & Synchronous manual reset \& LCD re-initialization \\
+\texttt{sw\_test\_en}   & IN    & \texttt{R2}  & \texttt{SW15} & Temperature MUX (\texttt{0}=live DHT11, \texttt{1}=manual) \\
+\texttt{sw\_test\_t[0..5]} & IN & \texttt{T3,T2,R3,W2,U1,T1} & \texttt{SW9..SW14} & 6-bit manual test temp (LSB \texttt{SW9} to MSB \texttt{SW14}, 0--63$^\circ$C) \\
+\midrule
+\texttt{dht\_data}      & INOUT & \texttt{J1}  & \texttt{JA1} & DHT11 1-Wire DATA (\texttt{PULLUP true} + ext.\ 4.7--10\,k$\Omega$ to 3.3\,V) \\
+\texttt{led\_green}     & OUT   & \texttt{L2}  & \texttt{JA2} & External Green LED (\texttt{SAFE}, steady ON) \\
+\texttt{led\_yellow}    & OUT   & \texttt{J2}  & \texttt{JA3} & External Yellow LED (\texttt{WARM}, 1\,Hz flash) \\
+\texttt{led\_red}       & OUT   & \texttt{G2}  & \texttt{JA4} & External Red LED (\texttt{HOT}, 4\,Hz flash) \\
+\texttt{buzzer}         & OUT   & \texttt{H1}  & \texttt{JA7} & Active-LOW Buzzer (\texttt{0}=sound, \texttt{1}=silent) \\
+\midrule
+\texttt{lcd\_data[0..3]} & OUT  & \texttt{A14,A16,B15,B16} & \texttt{JB1..JB4} & 16$\times$2 LCD parallel data bus \texttt{D0..D3} \\
+\texttt{lcd\_data[4..7]} & OUT  & \texttt{A15,A17,C15,C16} & \texttt{JB7..JB10} & 16$\times$2 LCD parallel data bus \texttt{D4..D7} \\
+\midrule
+\texttt{lcd\_rs}        & OUT   & \texttt{K17} & \texttt{JC1} & LCD Pin~4 (\texttt{RS}: \texttt{0}=command, \texttt{1}=data) \\
+\texttt{lcd\_e}         & OUT   & \texttt{M18} & \texttt{JC2} & LCD Pin~6 (\texttt{E}: 50\,$\mu$s enable strobe) \\
+\texttt{motor\_in1}     & OUT   & \texttt{N17} & \texttt{JC3} & L293D \texttt{IN1A} (1\,kHz PWM: 0\% / 65\% / 100\%) \\
+\texttt{motor\_in2}     & OUT   & \texttt{P18} & \texttt{JC4} & L293D \texttt{IN2A} (fixed \texttt{'0'}, unidirectional) \\
+\midrule
+\texttt{led[0..2]}      & OUT   & \texttt{U16,E19,U19} & \texttt{LD0..LD2} & Onboard LEDs showing 3-bit FSM state (\texttt{000..100}) \\
+\texttt{led\_valid}     & OUT   & \texttt{V19} & \texttt{LD3} & Onboard LED indicating valid DHT11 checksum \\
+\texttt{seg[0..6]}      & OUT   & \texttt{W7,W6,U8,V8,U5,V5,U7} & \texttt{CA..CG} & Active-LOW 7-segment cathodes (\texttt{XX-S} / \texttt{XXrH}) \\
+\texttt{dp}             & OUT   & \texttt{V7}  & \texttt{DP}  & Decimal point (tied to \texttt{'1'}, always OFF) \\
+\texttt{an[0..3]}       & OUT   & \texttt{U2,U4,V4,W4} & \texttt{AN0..AN3} & Active-LOW 7-segment digit anodes \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\noindent{\footnotesize $^\ast$Temporary remap due to physically faulty \texttt{SW0}, \texttt{SW1}, and \texttt{SW3} on the assigned lab Basys~3 board. On a healthy board, map to \texttt{V17} (\texttt{SW0}) and \texttt{V16} (\texttt{SW1}).}
+\end{table}
+
+% ============================================================================
+% SECTION 7: ENGINEERING ADJUSTMENTS & HARDWARE DEBUGGING
+% ============================================================================
+\section{Additional Engineering Adjustments and Hardware Debugging}
+Moving from initial behavioral simulation to reliable physical operation on the laboratory bench revealed eight practical hardware and toolchain issues. Each was resolved cleanly without compromising design simplicity:
+
+\begin{enumerate}
+  \item \textbf{External Power Architecture (12\,V Battery + 5\,V Regulator):} The Basys~3 USB supply cannot safely source the DC fan's inrush current or the LCD backlight. A \textbf{12\,V battery paired with a voltage regulator} was used to supply a clean, dedicated \textbf{+5\,V rail} for the L293D driver and 16$\times$2 LCD. A \textbf{common ground bus} ties the regulator, lab board, and Basys~3 \texttt{JA} GND together; omitting it initially left logic references floating and prevented reliable switching.
+  \item \textbf{3.3\,V / 5\,V Mixed-Voltage Protection:} Because Artix-7 I/Os are not 5\,V tolerant, the bare DHT11 is powered at \textbf{3.3\,V} (within its 3.3--5.5\,V spec) and the 5\,V LCD's \texttt{RW} pin is hard-wired to \textbf{GND} (write-only mode), preventing any 5\,V driveback onto PMOD \texttt{JB} or \texttt{JC}.
+  \item \textbf{PWM Frequency Reduction \& Startup Torque Tuning:} Early drafts targeted higher PWM frequencies ($\sim$25\,kHz / $\sim$1.53\,kHz) and 50\% \texttt{WARM} duty. On the physical L293D + lab DC motor, lowering PWM to \textbf{1\,kHz} (well within L293D's 5\,kHz limit) and raising \texttt{DUTY\_WARM} to \textbf{65\%} ensured silent, reliable spin-up from rest in \texttt{ST\_WARM} without stalling.
+  \item \textbf{Active-LOW Buzzer Polarity:} Hardware testing revealed the Marmara lab board's onboard piezo buzzer is \textbf{Active-LOW} (sounding when driven \texttt{'0'}). Inverting \texttt{led\_buzzer\_ctrl} to default \texttt{buzzer <= '1'} stopped constant unintended beeping in \texttt{IDLE}/\texttt{SAFE}/\texttt{WARM}, enabled a clean steady tone (\texttt{'0'}) in \texttt{HOT}, and produced a 1\,Hz pulsed alarm (\texttt{not clk\_1hz}) in \texttt{CRITICAL}.
+  \item \textbf{DHT11 Noise Immunity \& Watchdog:} Long jumper wires picked up ringing edges during breadboard testing. Adding a \textbf{1\,$\mu$s digital glitch filter} after the 2-FF synchronizer, lengthening the start pulse to \textbf{20\,ms}, adding a \textbf{10\,ms watchdog timeout}, and gating \texttt{temp\_reg}/\texttt{hum\_reg} behind the 8-bit checksum completely eliminated spurious temperature jumps.
+  \item \textbf{Faulty Slide-Switch Workaround (\texttt{SW0/SW1/SW3}):} During bring-up on the assigned Basys~3 board, \texttt{SW0}, \texttt{SW1}, and \texttt{SW3} failed to register logic transitions cleanly. Remapping \texttt{sw\_en} to \texttt{SW2} (\texttt{W16}) and \texttt{sw\_mode} to \texttt{SW4} (\texttt{W15}) strictly inside \texttt{basys3.xdc} restored full control without altering VHDL logic.
+  \item \textbf{LCD Recovery \& Backup 7-Segment Display:} Power glitches can leave an HD44780 LCD uninitialized. Wiring \texttt{BTNC} to reset \texttt{lcd\_idx <= 0} allows instant one-button LCD re-initialization. When DHT11 data is invalid, Line~1 displays \texttt{"--"} (overridden by \texttt{lcd\_val\_ok='1'} during manual \texttt{SW15} temperature tests). The onboard 7-segment display mirrors temperature/state (\texttt{XX-S}) or humidity (\texttt{XXrH}) at $\sim$190\,Hz as an independent diagnostic backup alongside \texttt{LD0..LD3}.
+  \item \textbf{RTL Elaborator \& DRC Cleanliness:} Initializer assignments (\texttt{:=}) on combinational signals triggered Vivado 2018.3 RTL schematic disconnects; removing \texttt{:= ST\_IDLE} from \texttt{next\_state} resolved the issue cleanly. Adding \texttt{CONFIG\_VOLTAGE 3.3} and \texttt{CFGBVS VCCO} to \texttt{basys3.xdc} eliminated the final \texttt{CFGBVS-1} DRC warning, achieving \textbf{0 DRC violations}.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 8: SIMULATION & VERIFICATION RESULTS
+% ============================================================================
+\section{Simulation and Verification Results}
+All modules were validated in Vivado \texttt{xsim} using three automated, self-checking VHDL testbenches located in \texttt{sim/}. Table~\ref{tab:verif} summarizes the test scope, assertions verified, and pass status; \textbf{all three testbenches passed with zero errors}.
+
+\begin{table}[H]
+\centering
+\caption{Consolidated Vivado \texttt{xsim} behavioral verification matrix.}
+\label{tab:verif}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l p{2.85cm} X c c@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Testbench} & \textbf{Scope} & \textbf{Key Assertions Verified} & \textbf{Sim Time} & \textbf{Result} \\
+\midrule
+\texttt{tb\_thermal\_system} & Integrated 4-block core (\texttt{mux}, \texttt{fsm}, \texttt{fan}, \texttt{led\_buz}) & All 13 phases (2\,ms/step): \texttt{IDLE}, \texttt{SAFE}, \texttt{WARM} (65\% PWM), $30^\circ\text{C}$ \& $34^\circ\text{C}$ hysteresis holds, \texttt{HOT} (100\% + buzzer=\texttt{'0'}), \texttt{CRITICAL} latch across $46^\circ\text{C}\to 25^\circ\text{C}$, \texttt{BTNC} unlock, disable. & 26.00\,ms & \textcolor{OkGreen}{\textbf{PASS}} \\
+\texttt{tb\_dht11\_fsm} & \texttt{dht11\_fsm} (\texttt{CLK\_HZ}=1\,MHz) & (1)~Valid frame ($54\%$, $27^\circ\text{C}$, checksum \texttt{0x51}) stored \& \texttt{data\_valid='1'}; (2)~Bad checksum (\texttt{0xFF}) rejected \& holding regs retained; (3)~10\,ms watchdog timeout clears \texttt{data\_valid} while keeping last valid data. & 6.08\,s & \textcolor{OkGreen}{\textbf{PASS}} \\
+\texttt{tb\_lcd\_controller} & \texttt{lcd\_controller} (100\,MHz) & 6 init commands (\texttt{38,38,38,0C,06,01}); Frame~1: \texttt{TEMP: 28 C} / \texttt{FAN: OFF}; Frame~2: \texttt{HUM:  54 \%} / \texttt{FAN: SLOW}; Frame~3 (\texttt{val\_valid=0}): \texttt{TEMP: -- C} / \texttt{SHUTDOWN!}. & 270.07\,ms & \textcolor{OkGreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:waveform} reconstructs the verified 13-phase behavioral waveform from \texttt{tb\_thermal\_system.vhd} (2\,ms per phase, capturing two full 1\,kHz PWM periods inside every step). The critical hysteresis and latching assertions are highlighted explicitly.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\tiny,>=Latex]
+  % X-axis: 13 phases, width 1.0 each => x = 0..13
+  % Row labels at x = -0.15
+  \foreach \p in {1,...,13}{
+    \draw[gray!25] (\p-1,-0.35) -- (\p-1,4.85);
+    \node[font=\tiny\bfseries,color=Navy] at (\p-0.5,4.98) {P\p};
+  }
+  \draw[gray!25] (13,-0.35) -- (13,4.85);
+
+  % Highlight hysteresis & CRITICAL latch bands
+  \fill[BlueAcc!7]  (3,-0.35) rectangle (4,4.85);
+  \fill[BlueAcc!7]  (7,-0.35) rectangle (8,4.85);
+  \fill[HotRed!8]   (9,-0.35) rectangle (11,4.85);
+
+  % Signal 1: sw_en (y: 4.15..4.55)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,4.35) {\texttt{sw\_en}};
+  \draw[thick,Navy] (0,4.15) -- (1,4.15) -- (1,4.55) -- (12,4.55) -- (12,4.15) -- (13,4.15);
+
+  % Signal 2: btn_rst (y: 3.55..3.95)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,3.75) {\texttt{btn\_rst}};
+  \draw[thick,HotRed] (0,3.55) -- (11,3.55) -- (11,3.95) -- (11.2,3.95) -- (11.2,3.55) -- (13,3.55);
+
+  % Signal 3: active_temp bus (y: 2.75..3.25)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,3.00) {\texttt{active\_temp}};
+  \foreach \p/\txt/\col in {
+    1/25$^\circ$/LightBg, 2/28$^\circ$/OkGreen!12, 3/32$^\circ$/WarnBg,
+    4/30$^\circ$/WarnBg,  5/29$^\circ$/OkGreen!12, 6/31$^\circ$/WarnBg,
+    7/35$^\circ$/HotRed!15, 8/34$^\circ$/WarnBg, 9/33$^\circ$/WarnBg,
+    10/46$^\circ$/CritDark!18, 11/25$^\circ$/CritDark!18,
+    12/25$^\circ$/OkGreen!12, 13/25$^\circ$/LightBg}{
+    \draw[fill=\col,draw=Navy] (\p-1,2.78) rectangle (\p,3.22) node[midway,font=\tiny]{\txt};
+  }
+
+  % Signal 4: state_code bus (y: 1.95..2.45)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,2.20) {\texttt{state\_code}};
+  \foreach \p/\txt/\col in {
+    1/IDLE/LightBg, 2/SAFE/OkGreen!18, 3/WARM/WarnBg,
+    4/WARM*/BlueAcc!18, 5/SAFE/OkGreen!18, 6/WARM/WarnBg,
+    7/HOT/HotRed!18, 8/WARM*/BlueAcc!18, 9/WARM/WarnBg,
+    10/CRIT/CritDark!22, 11/CRIT!/CritDark!22,
+    12/SAFE/OkGreen!18, 13/IDLE/LightBg}{
+    \draw[fill=\col,draw=Navy] (\p-1,1.98) rectangle (\p,2.42) node[midway,font=\tiny\bfseries]{\txt};
+  }
+
+  % Signal 5: motor_in1 PWM (y: 1.15..1.65)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,1.40) {\texttt{motor\_in1}};
+  \draw[thick,OkGreen!80!black] (0,1.15) -- (2,1.15);
+  % P3-P4 (65% PWM 2 pulses each)
+  \foreach \x in {2.0,2.5,3.0,3.5}{
+    \draw[thick,OkGreen!80!black] (\x,1.15) -- (\x,1.60) -- (\x+0.325,1.60) -- (\x+0.325,1.15) -- (\x+0.5,1.15);
+  }
+  \draw[thick,OkGreen!80!black] (4,1.15) -- (5,1.15);
+  % P6 (65%)
+  \foreach \x in {5.0,5.5}{
+    \draw[thick,OkGreen!80!black] (\x,1.15) -- (\x,1.60) -- (\x+0.325,1.60) -- (\x+0.325,1.15) -- (\x+0.5,1.15);
+  }
+  % P7 (100% ON)
+  \draw[thick,OkGreen!80!black] (6,1.15) -- (6,1.60) -- (7,1.60) -- (7,1.15);
+  % P8-P9 (65%)
+  \foreach \x in {7.0,7.5,8.0,8.5}{
+    \draw[thick,OkGreen!80!black] (\x,1.15) -- (\x,1.60) -- (\x+0.325,1.60) -- (\x+0.325,1.15) -- (\x+0.5,1.15);
+  }
+  \draw[thick,OkGreen!80!black] (9,1.15) -- (13,1.15);
+  \node[font=\tiny,color=OkGreen!70!black] at (3.0,1.72) {65\%};
+  \node[font=\tiny,color=OkGreen!70!black] at (6.5,1.72) {100\%};
+  \node[font=\tiny,color=OkGreen!70!black] at (8.0,1.72) {65\%};
+  \node[font=\tiny,color=Slate] at (10.5,1.32) {0\% (OFF)};
+
+  % Signal 6: buzzer Active-LOW (y: 0.35..0.80)
+  \node[anchor=east,font=\tiny\bfseries,color=Navy] at (-0.1,0.58) {\texttt{buzzer} (Act-0)};
+  \draw[thick,HotRed] (0,0.78) -- (6,0.78) -- (6,0.38) -- (7,0.38) -- (7,0.78) -- (9,0.78) -- (9,0.38) -- (11,0.38) -- (11,0.78) -- (13,0.78);
+  \node[font=\tiny,color=HotRed] at (6.5,0.26) {ON (0)};
+  \node[font=\tiny,color=HotRed] at (10.0,0.26) {1\,Hz beep*};
+
+  % Time Axis
+  \draw[->,thick,Slate] (0,-0.35) -- (13.35,-0.35) node[right,font=\tiny]{$t$ (ms)};
+  \foreach \k in {0,2,4,6,8,10,12,13}{
+    \draw[Slate] (\k,-0.30) -- (\k,-0.40) node[below,font=\tiny]{\pgfmathparse{int(\k*2)}\pgfmathresult};
+  }
+\end{tikzpicture}%
+}
+\caption{Verified 13-phase behavioral simulation timeline of \texttt{tb\_thermal\_system.vhd} ($2\,\text{ms}$ per phase, total $26\,\text{ms}$). All assertions passed with zero errors. \textbf{Legend:} \texttt{WARM*} = $1^\circ\text{C}$ hysteresis hold (P4 at $30^\circ\text{C}$, P8 at $34^\circ\text{C}$); \texttt{CRIT!} = latched \texttt{ST\_CRITICAL} despite drop to $25^\circ\text{C}$ (P11); buzzer pulse period is 1\,s (0.5\,s ON in hardware) with active-LOW edge in P10--P11.}
+\label{fig:waveform}
+\end{figure}
+
+% ============================================================================
+% SECTION 9: FPGA SYNTHESIS, IMPLEMENTATION & RESOURCE ANALYSIS
+% ============================================================================
+\section{FPGA Synthesis, Implementation, and Resource Analysis}
+The finalized design was synthesized, placed, routed, and bitstream-verified targeting \texttt{xc7a35tcpg236-1}. Primary routed reports from Vivado~2026.2 (\texttt{docs/reports/}) are compared directly against initial Week~9 proposal estimates in Table~\ref{tab:util}. Actual logic utilization fell \emph{below} proposal projections due to efficient sharing of binary-to-BCD conversion and 100\,MHz counter resources.
+
+\begin{table}[H]
+\centering
+\caption{Post-implementation resource utilization on Artix-7 \texttt{xc7a35tcpg236-1} (Vivado 2026.2).}
+\label{tab:util}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Resource Site Type} & \textbf{Proposal Est.} & \textbf{Used} & \textbf{Available} & \textbf{Utilization (\%)} \\
+\midrule
+Slice LUTs (Logic)          & 350--450 & 326 & 20,800 & 1.57\% \\
+Slice Registers (Flip-Flops)& 280--350 & 273 & 41,600 & 0.66\% \\
+Registers as Latches        & 0        &   0 & 41,600 & 0.00\% \\
+Occupied Slices (SLICEL/M)  & ---      & 155 &  8,150 & 1.90\% \\
+F7 Multiplexers             & ---      &   2 & 16,300 & 0.01\% \\
+Block RAM Tiles (BRAM)      & 0        &   0 &     50 & 0.00\% \\
+DSP48E1 Slices              & 0        &   0 &     90 & 0.00\% \\
+Bonded I/O Pins             & $\sim$44 &  44 &    106 & 41.51\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:timing_power} reports static timing analysis (100\,MHz \texttt{sys\_clk}, 10.000\,ns period), cross-version DRC verification, and routed on-chip power dissipation. With a worst negative slack (WNS) of $+2.716\,\text{ns}$, the critical path supports a maximum operating frequency of:
+\begin{equation}
+  f_{\max} \;=\; \frac{1}{T_{\text{clk}} - \text{WNS}} \;=\; \frac{1}{10.000\,\text{ns} - 2.716\,\text{ns}} \;\approx\; 137.3\,\text{MHz}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Static timing closure, DRC verification, and estimated on-chip power.}
+\label{tab:timing_power}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l r l r@{}}
+\toprule
+\rowcolor{LightBg}
+\textbf{Timing / DRC Metric (100\,MHz)} & \textbf{Value} & \textbf{Power Metric (Vivado 2026.2)} & \textbf{Value} \\
+\midrule
+WNS / TNS (Vivado 2026.2)     & $+2.716$ / $0.000$\,ns & Total On-Chip Power       & $0.089$\,W \\
+WHS / THS (Vivado 2026.2)     & $+0.179$ / $0.000$\,ns & Dynamic Power (Total)     & $0.018$\,W \\
+WPWS (Pulse Width Slack)      & $+4.500$\,ns           & \quad --- I/O Switching   & $0.013$\,W \\
+Failing Endpoints             & $0 / 541$              & \quad --- Clocks          & $0.002$\,W \\
+WNS / WHS (Vivado 2018.3 re-run) & $+3.100$ / $+0.142$\,ns & \quad --- Logic \& Signals & $0.002$\,W \\
+DRC Violations (post-CFGBVS fix) & \textbf{0} (0 errors) & Device Static Power     & $0.072$\,W \\
+No-Clock / Comb.\ Loops       & $0$ / $0$              & Junction Temp (Max Amb.)  & $25.4^\circ\text{C}$ ($84.6^\circ\text{C}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 10: DISCUSSION QUESTIONS & EXTENSION TASKS
+% ============================================================================
+\section{Discussion Questions and Extension Tasks}
+Concise engineering responses to the eight discussion questions from the EE~2003 laboratory manual (p.~xv) are provided below:
+
+\begin{enumerate}
+  \item \textbf{Replacing DHT11 with an analog LM35:} Hardware requires an external ADC or the Artix-7 XADC analog front-end with proper voltage scaling ($10\,\text{mV}/^\circ\text{C}$), anti-aliasing RC filtering, and clean analog ground routing. Software replaces \texttt{dht11\_fsm} with an XADC/SPI reader and a fixed-point scaling multiplier, while leaving the Moore FSM, PWM, LED/buzzer, and LCD modules unchanged.
+  \item \textbf{Utilizing DHT11 humidity data:} Already implemented in our design! \texttt{dht11\_fsm} outputs \texttt{hum\_out[7:0]}, and toggling \texttt{sw\_mode} switches both the 16$\times$2 LCD (\texttt{"HUM: XX \%"}) and the onboard 7-segment display (\texttt{XXrH}) to live relative humidity. Future work could trigger dehumidification alerts above 75\% RH.
+  \item \textbf{Protecting against faulty DHT11 readings:} Implemented through four layered defenses: (a)~2-FF metastability synchronizer, (b)~1\,$\mu$s digital glitch filter, (c)~8-bit modulo-256 checksum gating \texttt{temp\_reg}/\texttt{hum\_reg} holding registers, and (d)~10\,ms watchdog timeout that drops \texttt{data\_valid='0'} and displays \texttt{"--"} on the LCD.
+  \item \textbf{Continuous rather than stepwise fan speed:} Yes. Replace the discrete \texttt{case state\_code} duty table in \texttt{fan\_pwm\_ctrl} with a linear proportional law $\text{duty}(T) = \text{duty}_{\min} + k\cdot(T - 30)$ clamped to $[0, \text{PWM\_MAX}]$ (e.g., ramping 55\% to 100\% across $30$--$45^\circ\text{C}$), turning the FSM into a supervisory safety wrapper (a Mealy/hybrid controller).
+  \item \textbf{One RGB LED vs.\ three separate LEDs:} An RGB LED saves 2--3 PCB footprints and offers blended intermediate hues (e.g., orange) via 3-channel PWM, but requires careful resistor balancing for equal luminous intensity, tighter viewing-angle color mixing, and adds PWM complexity compared to three unambiguous, spatially separated discrete LEDs.
+  \item \textbf{Effects of power supply fluctuations:} Motor inrush current causes voltage droop that can reset the HD44780 LCD or corrupt DHT11 logic levels. Precautions applied include using an external 12\,V battery with a dedicated 5\,V regulator, sharing a low-impedance common GND, adding bulk/ceramic decoupling capacitors near L293D/LCD rails, and providing \texttt{BTNC} LCD re-initialization.
+  \item \textbf{Additional useful LCD metrics:} (a)~Simultaneous temperature and relative humidity with calculated heat-index/dew-point warning; (b)~sensor health status (\texttt{OK}/\texttt{ERR}), min/max peak temperature log, or fan PWM duty percentage.
+  \item \textbf{Negative effects of prolonged high-speed motor use:} Bearing wear, overheating of the L293D H-bridge (thermal dissipation), inductive kickback noise, and accelerated battery drain. Mitigations include $1^\circ\text{C}$ hysteresis to avoid cycling, the latched \texttt{CRITICAL} shutdown above $45^\circ\text{C}$, L293D internal clamp diodes, and optional thermal/run-time cooldown limits.
+\end{enumerate}
+
+\textbf{Extension Tasks Status (Lab Manual p.~xv):} All three optional tasks are implemented and verified:
+(1)~\emph{Two-line LCD showing temperature + motor status} (\texttt{lcd\_controller.vhd});
+(2)~\emph{Low-frequency buzzer beep above $45^\circ\text{C}$} (1\,Hz \texttt{not clk\_1hz} in \texttt{led\_buzzer\_ctrl.vhd});
+(3)~\emph{Dual-speed LED flashing} (1\,Hz yellow in \texttt{WARM}, 4\,Hz red in \texttt{HOT}).
+
+% ============================================================================
+% SECTION 11: CONCLUSION, TEAM CONTRIBUTIONS & REFERENCES
+% ============================================================================
+\section{Conclusion, Team Contributions, and References}
+This project successfully delivered a modular, fault-tolerant, closed-loop thermal control system on the Digilent Basys~3 Artix-7 FPGA. Every functional requirement and all three extension tasks from EE~2003 Project Suggestion~5 were implemented in clean, latch-free VHDL, validated across three self-checking behavioral testbenches (0 failures), cross-checked across Vivado~2026.2 and 2018.3 (0 DRC violations, $>2.7\,\text{ns}$ positive timing slack, $0.089\,\text{W}$ power), and demonstrated on the physical Marmara University laboratory board using an external 12\,V-to-5\,V regulated supply. Key real-world lessons included mixed-voltage domain safety (3.3\,V DHT11, write-only LCD), common-ground integrity, motor startup torque tuning (65\% @ 1\,kHz), and non-intrusive hardware debugging via temporary XDC remapping.
+
+\callout{BlueAcc}{LightBg}{%
+  \small
+  \textbf{\color{Navy}Final Submission Checklist \& Links}
+  \begin{itemize}[leftmargin=1.3em,topsep=2pt]
+    \item \textbf{YouTube Demo Video:} \href{\VideoURL}{\texttt{\VideoURL}} \textit{(placeholder; update line~6 of \texttt{.tex})}
+    \item \textbf{GitHub Repository:} \url{https://github.com/CanArda0166/fpga_project} (commit \texttt{7436388}, organized \texttt{src/}, \texttt{constraints/}, \texttt{sim/}, \texttt{vivado/}, \texttt{docs/})
+    \item \textbf{Executable Vivado Archive:} \texttt{EE2003\_Group3\_Thermal\_Sensor\_Project.zip} (ready for upload to \texttt{onlinesorular.com})
+  \end{itemize}
+}
+
+\subsection{Team Contributions}
+\begin{itemize}
+  \item \textbf{\"Omer Arda Sevim (150724068) --- Project Lead \& System Architect:} Defined system requirements, threshold/hysteresis policy, modular top-level architecture, documentation coordination, and final project review.
+  \item \textbf{Vahip Kutay Bulut (150724071) --- Hardware Implementation \& Integration Lead:} Managed Basys~3 to Marmara lab-board wiring, 12\,V/5\,V power integration, hardware bring-up debugging, \texttt{PIN\_PLAN.md}, GitHub repository organization, and final report authoring.
+  \item \textbf{Mehmet Ali \c{S}im\c{s}ek (150724034) --- Control Unit \& FSM Designer:} Designed and coded the 5-state Moore FSM (\texttt{thermal\_ctrl\_fsm.vhd}), $1^\circ\text{C}$ hysteresis logic, latched \texttt{CRITICAL} shutdown, and safe fallback transitions.
+  \item \textbf{Muhammed Ali Akyol (150724033) --- Datapath \& Logic Module Designer:} Implemented \texttt{input\_sync}, \texttt{temp\_mux}, \texttt{fan\_pwm\_ctrl} (1\,kHz, 65\%/100\%), \texttt{led\_buzzer\_ctrl}, and \texttt{dht11\_fsm}/\texttt{lcd\_controller} datapath blocks including Double Dabble BCD conversion.
+  \item \textbf{Can Arda Ceylan (150724044) --- Simulation \& Verification Engineer:} Authored and executed self-checking testbenches (\texttt{tb\_thermal\_system}, \texttt{tb\_dht11\_fsm}, \texttt{tb\_lcd\_controller}), verified waveforms/assertions in Vivado \texttt{xsim}, and audited timing/utilization/DRC reports.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\bibitem{manual}
+S.~Bayar and O.~\c{C}ift\c{c}i, \emph{EE 2003 Digital Design Laboratory Manual (Fall 2026--2027)}, Dept.\ of Electrical \& Electronics Engineering, Marmara University, Istanbul, 2026.
+
+\bibitem{basys3}
+Digilent Inc., \emph{Basys 3 FPGA Board Reference Manual}, Artix-7 XC7A35T-1CPG236C Documentation, Rev.~C, Pullman, WA.
+
+\bibitem{dht11}
+Aosong Electronics Co., Ltd., \emph{DHT11 Humidity \& Temperature Sensor Datasheet}, Single-Bus Digital Signal Output Specification.
+
+\bibitem{hd44780}
+Hitachi Ltd., \emph{HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver Datasheet}, Rev.~0.0.
+
+\bibitem{l293d}
+Texas Instruments, \emph{L293x Quadruple Half-H Drivers Datasheet}, Literature No.\ SLRS008D, Dallas, TX.
+
+\bibitem{ug901}
+AMD / Xilinx, \emph{Vivado Design Suite User Guide: Synthesis (UG901)}, San Jose, CA.
+\end{thebibliography}
+
+\end{document}
